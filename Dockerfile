@@ -6,8 +6,10 @@
 # 第一步：用官方 Python 3.8 作为基础
 FROM python:3.8-slim
 
-# 第二步：安装系统工具（mpg123 用来播放音频）
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# 第二步：换成阿里云源（国内加速），装 mpg123 播音频
+RUN . /etc/os-release && echo "deb http://mirrors.aliyun.com/debian/ $VERSION_CODENAME main" > /etc/apt/sources.list \
+    && echo "deb http://mirrors.aliyun.com/debian-security/ $VERSION_CODENAME-security main" >> /etc/apt/sources.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
     mpg123 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -16,7 +18,7 @@ WORKDIR /app
 
 # 第四步：先装依赖（这一步经常不变，Docker 会缓存加速）
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple/ -r requirements.txt
 
 # 第五步：把项目文件复制进去
 COPY . .
