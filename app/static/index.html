@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>G1 导览控制台</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg-primary: #0a0f16;
+    --bg-secondary: #111922;
+    --bg-card: #151e2a;
+    --bg-card-hover: #1a2535;
+    --border: #1e3040;
+    --border-active: #00d4aa;
+    --text-primary: #e8edf2;
+    --text-secondary: #7b8ea8;
+    --text-muted: #4a5d72;
+    --accent: #00d4aa;
+    --accent-glow: rgba(0,212,170,0.15);
+    --accent-strong: #00e6b8;
+    --warning: #d4aa00;
+    --warning-bg: rgba(212,170,0,0.1);
+    --danger: #ff5c5c;
+    --danger-bg: rgba(255,92,92,0.1);
+    --success-bg: rgba(0,212,170,0.08);
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow: 0 4px 16px rgba(0,0,0,0.25);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-primary);
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(0,212,170,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 100% 50%, rgba(0,180,216,0.03) 0%, transparent 50%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding-bottom: 120px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Header ---- */
+  .header {
+    background: linear-gradient(180deg, rgba(17,25,34,0.98) 0%, rgba(10,15,22,0.95) 100%);
+    backdrop-filter: blur(20px);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), #00b894);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 12px var(--accent-glow);
+    flex-shrink: 0;
+  }
+  .header-info h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+  }
+  .header-info .sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: var(--success-bg);
+    border: 1px solid rgba(0,212,170,0.2);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* ---- Status Bar ---- */
+  .status-bar {
+    margin: 16px 16px 0;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .status-bar.stopped { background: var(--bg-secondary); border: 1px solid var(--border); }
+  .status-bar.playing { background: linear-gradient(135deg, rgba(0,212,170,0.08), rgba(0,180,180,0.04)); border: 1px solid rgba(0,212,170,0.3); box-shadow: 0 0 20px var(--accent-glow); }
+  .status-bar.paused  { background: var(--warning-bg); border: 1px solid rgba(212,170,0,0.3); }
+  .status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .stopped .status-dot { background: var(--text-muted); }
+  .playing .status-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .paused .status-dot { background: var(--warning); box-shadow: 0 0 6px rgba(212,170,0,0.4); }
+  .status-text { flex: 1; }
+  .status-time {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 4px var(--accent); }
+    50% { box-shadow: 0 0 16px var(--accent), 0 0 24px var(--accent-glow); }
+  }
+
+  /* ---- Big Controls ---- */
+  .big-controls {
+    margin: 16px;
+    display: flex;
+    gap: 10px;
+  }
+  .big-controls button {
+    flex: 1;
+    padding: 15px 0;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: var(--font);
+    position: relative;
+    overflow: hidden;
+  }
+  .big-controls button:active { transform: scale(0.97); }
+  .btn-auto {
+    background: linear-gradient(135deg, #00d4aa 0%, #00b894 100%);
+    color: #000;
+    box-shadow: 0 4px 16px rgba(0,212,170,0.25);
+  }
+  .btn-auto:hover { box-shadow: 0 6px 24px rgba(0,212,170,0.35); }
+  .btn-auto:active { box-shadow: 0 2px 8px rgba(0,212,170,0.2); }
+  .btn-stop-main {
+    background: transparent;
+    color: var(--danger);
+    border: 1.5px solid rgba(255,92,92,0.3);
+  }
+  .btn-stop-main:hover { background: var(--danger-bg); border-color: rgba(255,92,92,0.5); }
+
+  /* ---- Section ---- */
+  .section-header {
+    margin: 24px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+  }
+  .section-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  /* ---- Point Cards ---- */
+  .points-list {
+    margin: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .point-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .point-card:active {
+    background: var(--bg-card-hover);
+    transform: scale(0.985);
+  }
+  .point-card.playing {
+    border-color: var(--border-active);
+    background: linear-gradient(135deg, rgba(0,212,170,0.06), rgba(0,180,180,0.03));
+    box-shadow: 0 0 24px var(--accent-glow), inset 0 1px 0 rgba(0,212,170,0.06);
+  }
+
+  .point-icon {
+    width: 42px; height: 42px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .point-card.playing .point-icon {
+    background: rgba(0,212,170,0.15);
+  }
+
+  .point-info { flex: 1; min-width: 0; }
+  .point-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: var(--text-primary);
+  }
+  .point-card.playing .point-name { color: var(--accent-strong); }
+  .point-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .point-type {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .point-duration {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .point-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .point-actions button {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .point-actions button:active { background: var(--bg-card-hover); transform: scale(0.94); }
+  .point-card.playing .point-actions .btn-replay { color: var(--accent); border-color: rgba(0,212,170,0.3); }
+
+  /* ---- Q&A Card ---- */
+  .qa-card {
+    margin: 0 16px 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .qa-input {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .qa-input:focus { border-color: var(--accent); }
+  .qa-input::placeholder { color: var(--text-muted); }
+  .qa-btn {
+    padding: 12px 18px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    white-space: nowrap;
+  }
+  .qa-btn:active { transform: scale(0.96); }
+  .qa-btn:disabled { opacity: 0.5; }
+
+  .qa-answer {
+    margin: 8px 16px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-active);
+    border-radius: var(--radius-sm);
+    animation: fadeIn 0.2s ease;
+  }
+  .qa-answer-text {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+  .qa-answer-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .qa-hint {
+    margin: 4px 16px 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- Bottom Toolbar ---- */
+  .toolbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10, 15, 22, 0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px max(20px, env(safe-area-inset-bottom));
+    display: flex;
+    gap: 10px;
+    z-index: 50;
+  }
+  .toolbar button {
+    flex: 1;
+    padding: 13px 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .toolbar button:active { transform: scale(0.96); }
+  .toolbar button:disabled { opacity: 0.3; pointer-events: none; }
+  .btn-pause {
+    background: rgba(212,170,0,0.12);
+    color: var(--warning);
+    border: 1px solid rgba(212,170,0,0.25);
+  }
+  .btn-resume {
+    background: rgba(0,212,170,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,170,0.25);
+  }
+  .btn-stop {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(255,92,92,0.25);
+  }
+  .btn-log {
+    flex: 0 0 auto !important;
+    padding: 13px 16px !important;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    font-size: 18px;
+  }
+
+  /* ---- Modal ---- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    width: 100%;
+    max-height: 65vh;
+    overflow-y: auto;
+    padding: 24px 20px 20px;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+  }
+  .modal pre {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    line-height: 1.6;
+    background: var(--bg-secondary);
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+  .modal .empty-log {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 0;
+    font-size: 14px;
+  }
+  .modal .close-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 13px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+  .modal .close-btn:active { background: var(--bg-card-hover); }
+
+  /* ---- Toast ---- */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--danger);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 200;
+    pointer-events: none;
+    animation: fadeInOut 2.5s ease forwards;
+  }
+  @keyframes fadeInOut {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+    15%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+    85%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ---- Responsive ---- */
+  @media (min-width: 768px) {
+    body { max-width: 480px; margin: 0 auto; }
+    .toolbar { left: 50%; transform: translateX(-50%); max-width: 480px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<div class="header">
+  <div class="header-logo">🤖</div>
+  <div class="header-info">
+    <h1>G1 导览控制台</h1>
+    <div class="sub">黑龙江大数据产业发展有限公司</div>
+  </div>
+  <div class="header-badge" id="apiBadge">● 在线</div>
+</div>
+
+<!-- 状态条 -->
+<div id="statusBar" class="status-bar stopped">
+  <div class="status-dot"></div>
+  <div>
+    <div class="status-text" id="statusText">待命中 — 点击下方点位开始导览</div>
+    <div class="status-time" id="statusDetail"></div>
+  </div>
+</div>
+
+<!-- 大按钮 -->
+<div class="big-controls">
+  <button class="btn-auto" onclick="autoPlay()">▶ 全部自动播放</button>
+  <button class="btn-stop-main" onclick="stop()">■ 停止</button>
+</div>
+
+<!-- 点位列表 -->
+<div class="section-header">
+  <div class="section-title">讲解点位</div>
+  <div class="section-count" id="pointCount">6 个点位</div>
+</div>
+<div id="pointsList" class="points-list"></div>
+
+<!-- 语音问答 -->
+<div class="section-header">
+  <div class="section-title">💬 智能问答</div>
+  <div class="section-count" id="qaMethod">RAG 检索</div>
+</div>
+<div class="qa-card">
+  <input type="text" class="qa-input" id="qaInput"
+    placeholder="输入问题，例如：公司主要做什么？"
+    onkeydown="if(event.key==='Enter')askQuestion()">
+  <button class="qa-btn" onclick="askQuestion()">提问</button>
+</div>
+<div class="qa-answer" id="qaAnswer" style="display:none">
+  <div class="qa-answer-text" id="qaAnswerText"></div>
+  <div class="qa-answer-meta" id="qaAnswerMeta"></div>
+</div>
+<div class="qa-hint" id="qaHint">支持公司介绍、业务范围、项目案例等常见问题</div>
+
+<!-- 底部工具栏 -->
+<div class="toolbar">
+  <button class="btn-pause" id="btnPause" onclick="pause()" disabled>⏸ 暂停</button>
+  <button class="btn-resume" id="btnResume" onclick="resume()" disabled>▶ 继续</button>
+  <button class="btn-stop" onclick="stop()">■ 停止</button>
+  <button class="btn-log" onclick="showLogs()" title="查看日志">📋</button>
+</div>
+
+<!-- 日志弹窗 -->
+<div class="modal-overlay" id="logOverlay" onclick="closeLog(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>📝 讲解日志</h3>
+    <div id="logBody"><pre id="logContent">加载中...</pre></div>
+    <button class="close-btn" onclick="closeLog()">关闭</button>
+  </div>
+</div>
+
+<script>
+const API = '/api/v1/guide';
+let points = [];
+let currentState = 'stopped';
+let statusTimer = null;
+
+// ==================== 初始化 ====================
+
+fetch(API + '/points')
+  .then(r => r.json())
+  .then(data => {
+    points = data.points;
+    renderPoints(points);
+    document.getElementById('pointCount').textContent = points.length + ' 个点位';
+    refreshStatus();
+    statusTimer = setInterval(refreshStatus, 1500);
+  })
+  .catch(() => {
+    document.getElementById('apiBadge').textContent = '● 离线';
+    document.getElementById('apiBadge').style.background = 'var(--danger-bg)';
+    document.getElementById('apiBadge').style.color = 'var(--danger)';
+    document.getElementById('apiBadge').style.borderColor = 'rgba(255,92,92,0.3)';
+  });
+
+// ==================== 渲染点位 ====================
+
+function renderPoints(pts) {
+  const list = document.getElementById('pointsList');
+  const icons = { text: '📄', knowledge: '🧠', speech: '📝' };
+  const typeLabels = { text: '预设文本', knowledge: 'AI 生成', speech: '预写稿' };
+
+  pts.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'point-card';
+    card.id = 'card-' + p.id;
+    card.innerHTML = `
+      <div class="point-icon">${icons[p.type] || '📌'}</div>
+      <div class="point-info">
+        <div class="point-name">${p.name}</div>
+        <div class="point-meta">
+          <span class="point-type">${typeLabels[p.type] || p.type}</span>
+          <span class="point-duration">第 ${i+1}/${pts.length} 个点位</span>
+        </div>
+      </div>
+      <div class="point-actions">
+        <button class="btn-replay" onclick="event.stopPropagation();playPoint('${p.id}')" title="播放">▶</button>
+      </div>
+    `;
+    card.onclick = () => playPoint(p.id);
+    list.appendChild(card);
+  });
+}
+
+// ==================== API 调用 ====================
+
+function playPoint(id) {
+  fetch(API + '/play/' + id, { method: 'POST' })
+    .then(r => r.json())
+    .then(s => updateUI(s))
+    .catch(e => showToast('连接失败，请检查网络'));
+}
+
+function autoPlay() {
+  fetch(API + '/auto', { method: 'POST' })
+    .then(r => r.json())
+    .then(s => updateUI(s))
+    .catch(e => showToast('连接失败'));
+}
+
+function pause() {
+  fetch(API + '/pause', { method: 'POST' })
+    .then(r => r.json())
+    .then(s => updateUI(s))
+    .catch(e => showToast('连接失败'));
+}
+
+function resume() {
+  fetch(API + '/resume', { method: 'POST' })
+    .then(r => r.json())
+    .then(s => updateUI(s))
+    .catch(e => showToast('连接失败'));
+}
+
+function stop() {
+  fetch(API + '/stop', { method: 'POST' })
+    .then(r => r.json())
+    .then(s => updateUI(s))
+    .catch(e => showToast('连接失败'));
+}
+
+function refreshStatus() {
+  fetch(API + '/status')
+    .then(r => r.json())
+    .then(s => updateUI(s))
+    .catch(() => {});  // 静默失败
+}
+
+function showLogs() {
+  document.getElementById('logOverlay').classList.add('show');
+  document.getElementById('logContent').textContent = '加载中...';
+  fetch(API + '/logs')
+    .then(r => r.json())
+    .then(d => {
+      if (d.content && d.content.trim()) {
+        document.getElementById('logContent').textContent = d.content;
+      } else {
+        document.getElementById('logBody').innerHTML = '<div class="empty-log">暂无讲解日志<br>播放导览内容后将自动记录</div>';
+      }
+    })
+    .catch(() => {
+      document.getElementById('logContent').textContent = '无法加载日志';
+    });
+}
+
+function closeLog(e) {
+  if (e && e.target !== document.getElementById('logOverlay')) return;
+  document.getElementById('logOverlay').classList.remove('show');
+}
+
+// ==================== UI 更新 ====================
+
+function updateUI(s) {
+  currentState = s.state;
+
+  // 状态条
+  const bar = document.getElementById('statusBar');
+  bar.className = 'status-bar ' + s.state;
+
+  const labels = { stopped: '待命中', playing: '播放中', paused: '已暂停' };
+  const details = {
+    stopped: '点击下方点位开始导览',
+    playing: s.currentPointId ? '正在讲解：' + getPointName(s.currentPointId) : '播放中',
+    paused: '已暂停 — 点击继续或重播'
+  };
+  document.getElementById('statusText').textContent = labels[s.state] || s.state;
+  document.getElementById('statusDetail').textContent = details[s.state] || '';
+
+  // 卡片高亮
+  document.querySelectorAll('.point-card').forEach(c => c.classList.remove('playing'));
+  if (s.currentPointId) {
+    const card = document.getElementById('card-' + s.currentPointId);
+    if (card) card.classList.add('playing');
+  }
+
+  // 底部按钮
+  document.getElementById('btnPause').disabled = s.state !== 'playing';
+  document.getElementById('btnResume').disabled = s.state !== 'paused';
+
+  // 自动播放进度
+  if (s.autoPlay && s.state === 'playing') {
+    const name = s.currentPointId ? getPointName(s.currentPointId) : '';
+    const idx = s.autoIndex + 1;
+    document.getElementById('statusDetail').textContent =
+      `自动播放中 (${idx}/${points.length})：${name}`;
+  }
+}
+
+function getPointName(id) {
+  const p = points.find(p => p.id === id);
+  return p ? p.name : id;
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ==================== 智能问答 ====================
+
+function askQuestion() {
+  const input = document.getElementById('qaInput');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const answerDiv = document.getElementById('qaAnswer');
+  const textDiv = document.getElementById('qaAnswerText');
+  const metaDiv = document.getElementById('qaAnswerMeta');
+  const hintDiv = document.getElementById('qaHint');
+  const btn = document.querySelector('.qa-btn');
+
+  answerDiv.style.display = 'block';
+  textDiv.textContent = '⏳ 思考中...';
+  metaDiv.textContent = '';
+  hintDiv.style.display = 'none';
+  btn.disabled = true;
+
+  fetch(API + '/ask/text', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question: question }),
+  })
+    .then(r => r.json())
+    .then(data => {
+      textDiv.textContent = data.answer;
+      var labels = {
+        faq_match: '来源：FAQ 精确匹配',
+        rag: '来源：RAG 知识库检索',
+        full: '来源：全量知识库'
+      };
+      metaDiv.textContent = (labels[data.method] || data.method || '')
+        + (data.success ? '' : '');
+      document.getElementById('qaMethod').textContent =
+        data.method === 'faq_match' ? 'FAQ' : 'RAG';
+    })
+    .catch(function() {
+      textDiv.textContent = '连接失败，请检查网络';
+      metaDiv.textContent = '';
+    })
+    .finally(function() {
+      btn.disabled = false;
+    });
+
+  input.value = '';
+}
+</script>
+
+</body>
+</html>

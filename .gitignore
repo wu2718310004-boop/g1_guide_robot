@@ -1,0 +1,20 @@
+# 密钥文件（绝对不能提交到 git）
+.env
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 日志和音频（运行时产生，不需要存版本）
+storage/
+
+# 备份文件
+*.bak
+
+# Claude Code 本地配置
+.claude/
+
+# 系统文件
+.DS_Store
+Thumbs.db
