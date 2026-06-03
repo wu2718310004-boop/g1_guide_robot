@@ -1,0 +1,24 @@
+# ┌──────────────────────────────────────────┐
+# │  G1 导览机器人 — 一键启动配置             │
+# │  以后只需要敲：docker compose up -d       │
+# └──────────────────────────────────────────┘
+
+services:
+  guide:
+    build: .
+    container_name: g1_guide_robot
+    ports:
+      - "8000:8000"
+    # 自动重启：挂了就拉起来
+    restart: always
+    # 读取 .env 里的密钥
+    env_file:
+      - .env
+    # 用 host 网络模式才能访问机器人 SDK 和音频设备
+    network_mode: host
+    # 如果需要访问麦克风/音箱
+    devices:
+      - /dev/snd:/dev/snd
+    volumes:
+      # 把 storage 目录映射出来（日志和音频不丢）
+      - ./storage:/app/storage
