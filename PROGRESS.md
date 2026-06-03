@@ -1,8 +1,64 @@
 # G1 导览机器人 — 开发进度
 
-> 最后更新：2026-05-29（第三轮）
+> 最后更新：2026-06-02（第四轮）
 
 ---
+
+## 2026-06-02（第四轮：V3.0 工程化 + Web 控制台升级 + Docker 部署）
+
+### C 轨道：部署与稳定性（全部完成）
+- **Git 初始化** — 项目仓库创建，`.gitignore` 排除密钥和缓存，51 个文件首次存档
+- **脚本目录清理** — 删除 13 个 `.bak` 备份文件
+- **Docker 打包**：
+  - `Dockerfile` — 基于 Python 3.8-slim，自动配置阿里云镜像源加速
+  - `docker-compose.yml` — 一键启动，`restart: always` 崩溃自动重启
+  - `.dockerignore` — 排除无关文件
+  - `requirements.txt` — 补充缺失的 `python-multipart` 依赖
+- **国内镜像加速** — 阿里云 Docker 镜像源 + apt 源 + pip 源
+
+### B 轨道：真机联调（代码就绪，等连 G1）
+- **启动自动连接** — `main.py` 新增 startup 事件，根据 `G1_NETWORK_INTERFACE` 环境变量自动连接机器人
+- **动作开关** — `.env` 中 `ENABLE_MOTION` + `G1_NETWORK_INTERFACE` 配置项
+- **连接 G1 只需**：取消 `.env` 注释 → 填对网卡名 → 重启容器
+
+### A 轨道：Web 控制台升级（V3.0）
+- **系统仪表盘** — 知识库状态（文档数+FAQ数）+ 机器人连接状态
+- **机器人动作面板** — 7 个动作按钮（站立/左转/右转/前进/后退/挥手/急停），点击即触发
+- **问答历史** — 保留最近 20 轮问答，点击可回看
+- **点位动作标签** — 每个讲解点位卡片显示绑定的动作
+- **系统信息弹窗** — AI 模型、API 状态、语音识别、动作联动 等一览
+- **后端配合** — `get_points()` 新增 `motion` 和 `post_motion` 字段
+
+### 修改文件
+- `app/main.py` — 新增启动事件，自动连接 G1 机器人
+- `app/static/index.html` — 全面升级（机器人面板+仪表盘+历史+弹窗）
+- `app/services/guide.py` — `get_points()` 返回动作信息
+- `requirements.txt` — 补充 `python-multipart`
+- 新增：`Dockerfile`、`docker-compose.yml`、`.dockerignore`、`.gitignore`
+
+### 启动方式（Docker）
+
+```bash
+# 默认模式（无需手动装依赖）
+sudo docker compose up -d --build
+
+# 连 G1 机器人时：先编辑 .env 取消下面两行注释
+# ENABLE_MOTION=1
+# G1_NETWORK_INTERFACE=eth0
+# 然后 sudo docker compose up -d --build
+```
+
+### Git 提交记录
+1. `76759c7` — V2.0 首次存档（51 文件）
+2. `c514fed` — Docker 配置
+3. `2442671` — 修复 python-multipart 依赖
+4. `c9d07ec` — G1 自动连接 + 动作开关
+5. `2af7dd8` — 启动日志优化
+6. `b4374f1` — Web 控制台 V3.0 升级
+
+---
+
+## 2026-05-29（第三轮：V2.0 RAG 知识库 + ASR 语音识别 + 智能问答）
 
 ## 2026-05-29（第三轮：V2.0 RAG 知识库 + ASR 语音识别 + 智能问答）
 
