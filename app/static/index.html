@@ -26,6 +26,8 @@
     --warning-bg: rgba(212,170,0,0.1);
     --danger: #ff5c5c;
     --danger-bg: rgba(255,92,92,0.1);
+    --info: #00b4d8;
+    --info-bg: rgba(0,180,216,0.08);
     --success-bg: rgba(0,212,170,0.08);
     --radius-sm: 8px;
     --radius: 12px;
@@ -52,53 +54,75 @@
   .header {
     background: linear-gradient(180deg, rgba(17,25,34,0.98) 0%, rgba(10,15,22,0.95) 100%);
     backdrop-filter: blur(20px);
-    padding: 18px 20px;
+    padding: 16px 18px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 50;
   }
   .header-logo {
-    width: 44px; height: 44px;
+    width: 42px; height: 42px;
     background: linear-gradient(135deg, var(--accent), #00b894);
     border-radius: var(--radius);
     display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
+    font-size: 20px;
     box-shadow: 0 4px 12px var(--accent-glow);
     flex-shrink: 0;
   }
   .header-info h1 {
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.3px;
     color: var(--text-primary);
   }
   .header-info .sub {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-secondary);
-    margin-top: 2px;
+    margin-top: 1px;
     font-weight: 500;
   }
-  .header-badge {
+  .header-badges {
     margin-left: auto;
-    background: var(--success-bg);
-    border: 1px solid rgba(0,212,170,0.2);
-    color: var(--accent);
-    font-size: 10px;
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .badge {
+    font-size: 9px;
     font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 20px;
-    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    letter-spacing: 0.3px;
     white-space: nowrap;
+  }
+  .badge-online {
+    background: var(--success-bg);
+    border: 1px solid rgba(0,212,170,0.25);
+    color: var(--accent);
+  }
+  .badge-offline {
+    background: var(--danger-bg);
+    border: 1px solid rgba(255,92,92,0.25);
+    color: var(--danger);
+  }
+  .badge-robot {
+    background: var(--info-bg);
+    border: 1px solid rgba(0,180,216,0.25);
+    color: var(--info);
+  }
+  .badge-robot-off {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
   }
 
   /* ---- Status Bar ---- */
   .status-bar {
-    margin: 16px 16px 0;
-    padding: 14px 18px;
+    margin: 14px 14px 0;
+    padding: 14px 16px;
     border-radius: var(--radius);
     display: flex;
     align-items: center;
@@ -123,7 +147,7 @@
     animation: pulse 2s ease-in-out infinite;
   }
   .paused .status-dot { background: var(--warning); box-shadow: 0 0 6px rgba(212,170,0,0.4); }
-  .status-text { flex: 1; }
+  .status-text { flex: 1; font-size: 13px; }
   .status-time {
     font-size: 11px;
     color: var(--text-secondary);
@@ -136,16 +160,16 @@
 
   /* ---- Big Controls ---- */
   .big-controls {
-    margin: 16px;
+    margin: 12px 14px;
     display: flex;
-    gap: 10px;
+    gap: 8px;
   }
   .big-controls button {
     flex: 1;
-    padding: 15px 0;
+    padding: 14px 0;
     border: none;
     border-radius: var(--radius);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -161,6 +185,7 @@
   }
   .btn-auto:hover { box-shadow: 0 6px 24px rgba(0,212,170,0.35); }
   .btn-auto:active { box-shadow: 0 2px 8px rgba(0,212,170,0.2); }
+  .btn-auto:disabled { opacity: 0.4; }
   .btn-stop-main {
     background: transparent;
     color: var(--danger);
@@ -168,44 +193,87 @@
   }
   .btn-stop-main:hover { background: var(--danger-bg); border-color: rgba(255,92,92,0.5); }
 
+  /* ---- Mini Dashboard ---- */
+  .dashboard {
+    margin: 10px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .dash-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dash-card:active { background: var(--bg-card-hover); }
+  .dash-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .dash-info { min-width: 0; }
+  .dash-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .dash-value {
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dash-value.accent { color: var(--accent); }
+
   /* ---- Section ---- */
   .section-header {
-    margin: 24px 16px 12px;
+    margin: 20px 14px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
   .section-title {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.2px;
     font-weight: 600;
   }
   .section-count {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-muted);
     background: var(--bg-secondary);
-    padding: 3px 10px;
-    border-radius: 20px;
+    padding: 2px 8px;
+    border-radius: 12px;
     border: 1px solid var(--border);
   }
 
   /* ---- Point Cards ---- */
   .points-list {
-    margin: 0 16px;
+    margin: 0 14px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
   .point-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: 14px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -223,10 +291,10 @@
   }
 
   .point-icon {
-    width: 42px; height: 42px;
+    width: 38px; height: 38px;
     border-radius: var(--radius-sm);
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
+    font-size: 18px;
     flex-shrink: 0;
     transition: all 0.2s ease;
   }
@@ -236,7 +304,7 @@
 
   .point-info { flex: 1; min-width: 0; }
   .point-name {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: -0.2px;
     color: var(--text-primary);
@@ -245,31 +313,36 @@
   .point-meta {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 4px;
+    gap: 6px;
+    margin-top: 2px;
   }
   .point-type {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-secondary);
     font-weight: 500;
   }
-  .point-duration {
-    font-size: 10px;
-    color: var(--text-muted);
+  .point-motion {
+    font-size: 9px;
+    color: var(--info);
+    background: var(--info-bg);
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,180,216,0.15);
   }
+  .point-motion:empty { display: none; }
 
   .point-actions {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
   }
   .point-actions button {
-    width: 36px; height: 36px;
+    width: 34px; height: 34px;
     border-radius: 50%;
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text-secondary);
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
     transition: all 0.15s;
     display: flex; align-items: center; justify-content: center;
@@ -277,20 +350,56 @@
   .point-actions button:active { background: var(--bg-card-hover); transform: scale(0.94); }
   .point-card.playing .point-actions .btn-replay { color: var(--accent); border-color: rgba(0,212,170,0.3); }
 
+  /* ---- Robot Motion Grid ---- */
+  .motion-grid {
+    margin: 0 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .motion-grid.wide { grid-template-columns: repeat(4, 1fr); }
+  .motion-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 4px;
+    color: var(--text-primary);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .motion-btn:active {
+    background: var(--bg-card-hover);
+    transform: scale(0.95);
+    border-color: var(--accent);
+  }
+  .motion-btn .motion-icon { font-size: 20px; }
+  .motion-btn:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
   /* ---- Q&A Card ---- */
   .qa-card {
-    margin: 0 16px 8px;
+    margin: 0 14px 8px;
     display: flex;
-    gap: 8px;
+    gap: 6px;
   }
   .qa-input {
     flex: 1;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 12px 14px;
+    padding: 11px 12px;
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: 13px;
     font-family: var(--font);
     outline: none;
     transition: border-color 0.2s;
@@ -298,12 +407,12 @@
   .qa-input:focus { border-color: var(--accent); }
   .qa-input::placeholder { color: var(--text-muted); }
   .qa-btn {
-    padding: 12px 18px;
+    padding: 11px 16px;
     background: var(--accent);
     color: #000;
     border: none;
     border-radius: var(--radius-sm);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     font-family: var(--font);
@@ -313,7 +422,7 @@
   .qa-btn:disabled { opacity: 0.5; }
 
   .qa-answer {
-    margin: 8px 16px;
+    margin: 6px 14px;
     padding: 14px 16px;
     background: var(--bg-card);
     border: 1px solid var(--border-active);
@@ -321,7 +430,7 @@
     animation: fadeIn 0.2s ease;
   }
   .qa-answer-text {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-primary);
     line-height: 1.6;
   }
@@ -329,16 +438,52 @@
     font-size: 10px;
     color: var(--text-muted);
     margin-top: 8px;
+    display: flex;
+    gap: 8px;
   }
+  .qa-method-tag {
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 9px;
+  }
+  .qa-method-tag.faq { background: rgba(0,212,170,0.15); color: var(--accent); }
+  .qa-method-tag.rag { background: rgba(0,180,216,0.12); color: var(--info); }
+  .qa-method-tag.full { background: rgba(255,92,92,0.1); color: var(--danger); }
   .qa-hint {
-    margin: 4px 16px 12px;
-    font-size: 11px;
+    margin: 4px 14px 10px;
+    font-size: 10px;
     color: var(--text-muted);
     text-align: center;
   }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+
+  /* Q&A History */
+  .qa-history-list {
+    margin: 4px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .qa-history-item {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 12px;
+  }
+  .qa-history-item:active { background: var(--bg-card-hover); }
+  .qa-history-q { color: var(--text-primary); font-weight: 500; }
+  .qa-history-a {
+    color: var(--text-secondary);
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   /* ---- Bottom Toolbar ---- */
@@ -348,17 +493,17 @@
     background: rgba(10, 15, 22, 0.95);
     backdrop-filter: blur(20px);
     border-top: 1px solid var(--border);
-    padding: 12px 16px max(20px, env(safe-area-inset-bottom));
+    padding: 10px 14px max(18px, env(safe-area-inset-bottom));
     display: flex;
-    gap: 10px;
+    gap: 8px;
     z-index: 50;
   }
   .toolbar button {
     flex: 1;
-    padding: 13px 0;
+    padding: 12px 0;
     border: none;
     border-radius: var(--radius-sm);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
@@ -366,7 +511,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
   }
   .toolbar button:active { transform: scale(0.96); }
   .toolbar button:disabled { opacity: 0.3; pointer-events: none; }
@@ -387,11 +532,11 @@
   }
   .btn-log {
     flex: 0 0 auto !important;
-    padding: 13px 16px !important;
+    padding: 12px 14px !important;
     background: var(--bg-secondary);
     color: var(--text-secondary);
     border: 1px solid var(--border);
-    font-size: 18px;
+    font-size: 16px;
   }
 
   /* ---- Modal ---- */
@@ -410,9 +555,9 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     width: 100%;
-    max-height: 65vh;
+    max-height: 75vh;
     overflow-y: auto;
-    padding: 24px 20px 20px;
+    padding: 24px 18px 18px;
     animation: slideUp 0.25s ease;
   }
   @keyframes slideUp {
@@ -422,41 +567,67 @@
   .modal h3 {
     font-size: 16px;
     font-weight: 600;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     color: var(--text-primary);
   }
   .modal pre {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text-secondary);
     white-space: pre-wrap;
     line-height: 1.6;
     background: var(--bg-secondary);
-    padding: 14px;
+    padding: 12px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
-    max-height: 40vh;
+    max-height: 45vh;
     overflow-y: auto;
   }
   .modal .empty-log {
     text-align: center;
     color: var(--text-muted);
     padding: 40px 0;
-    font-size: 14px;
+    font-size: 13px;
   }
   .modal .close-btn {
-    margin-top: 16px;
+    margin-top: 14px;
     width: 100%;
-    padding: 13px;
+    padding: 12px;
     background: var(--bg-secondary);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     font-family: var(--font);
   }
   .modal .close-btn:active { background: var(--bg-card-hover); }
+
+  /* System Info Modal */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .info-item {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .info-item .label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .info-item .value {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-top: 4px;
+  }
 
   /* ---- Toast ---- */
   .toast {
@@ -464,15 +635,19 @@
     top: 80px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--danger);
-    color: #fff;
+    background: var(--accent);
+    color: #000;
     padding: 10px 20px;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     z-index: 200;
     pointer-events: none;
-    animation: fadeInOut 2.5s ease forwards;
+    animation: fadeInOut 2s ease forwards;
+  }
+  .toast.error {
+    background: var(--danger);
+    color: #fff;
   }
   @keyframes fadeInOut {
     0%   { opacity: 0; transform: translateX(-50%) translateY(-10px); }
@@ -497,7 +672,10 @@
     <h1>G1 导览控制台</h1>
     <div class="sub">黑龙江大数据产业发展有限公司</div>
   </div>
-  <div class="header-badge" id="apiBadge">● 在线</div>
+  <div class="header-badges">
+    <span class="badge badge-online" id="apiBadge">● API</span>
+    <span class="badge badge-robot-off" id="robotBadge" onclick="showSystemInfo()">🔌 机器人</span>
+  </div>
 </div>
 
 <!-- 状态条 -->
@@ -511,26 +689,51 @@
 
 <!-- 大按钮 -->
 <div class="big-controls">
-  <button class="btn-auto" onclick="autoPlay()">▶ 全部自动播放</button>
+  <button class="btn-auto" id="btnAutoPlay" onclick="autoPlay()">▶ 全部自动播放</button>
   <button class="btn-stop-main" onclick="stop()">■ 停止</button>
+</div>
+
+<!-- 系统仪表盘 -->
+<div class="dashboard">
+  <div class="dash-card" onclick="showSystemInfo()">
+    <div class="dash-icon">🧠</div>
+    <div class="dash-info">
+      <div class="dash-label">知识库</div>
+      <div class="dash-value" id="dashKB">加载中...</div>
+    </div>
+  </div>
+  <div class="dash-card" id="dashRobot" onclick="showSystemInfo()">
+    <div class="dash-icon">🔌</div>
+    <div class="dash-info">
+      <div class="dash-label">机器人</div>
+      <div class="dash-value" id="dashRobotVal">未连接</div>
+    </div>
+  </div>
 </div>
 
 <!-- 点位列表 -->
 <div class="section-header">
-  <div class="section-title">讲解点位</div>
+  <div class="section-title">📍 讲解点位</div>
   <div class="section-count" id="pointCount">6 个点位</div>
 </div>
 <div id="pointsList" class="points-list"></div>
 
-<!-- 语音问答 -->
+<!-- 机器人动作 -->
+<div class="section-header">
+  <div class="section-title">🤖 机器人动作</div>
+  <div class="section-count" id="motionStatus">模拟模式</div>
+</div>
+<div class="motion-grid" id="motionGrid"></div>
+
+<!-- 智能问答 -->
 <div class="section-header">
   <div class="section-title">💬 智能问答</div>
-  <div class="section-count" id="qaMethod">RAG 检索</div>
+  <div class="section-count" id="qaMethod">RAG</div>
 </div>
 <div class="qa-card">
   <input type="text" class="qa-input" id="qaInput"
     placeholder="输入问题，例如：公司主要做什么？"
-    onkeydown="if(event.key==='Enter')askQuestion()">
+    onkeydown="if(event.key==='Enter')askQuestion()" autocomplete="off">
   <button class="qa-btn" onclick="askQuestion()">提问</button>
 </div>
 <div class="qa-answer" id="qaAnswer" style="display:none">
@@ -538,6 +741,7 @@
   <div class="qa-answer-meta" id="qaAnswerMeta"></div>
 </div>
 <div class="qa-hint" id="qaHint">支持公司介绍、业务范围、项目案例等常见问题</div>
+<div class="qa-history-list" id="qaHistory"></div>
 
 <!-- 底部工具栏 -->
 <div class="toolbar">
@@ -550,35 +754,69 @@
 <!-- 日志弹窗 -->
 <div class="modal-overlay" id="logOverlay" onclick="closeLog(event)">
   <div class="modal" onclick="event.stopPropagation()">
-    <h3>📝 讲解日志</h3>
+    <h3>📝 讲解日志 & 问答记录</h3>
     <div id="logBody"><pre id="logContent">加载中...</pre></div>
     <button class="close-btn" onclick="closeLog()">关闭</button>
+  </div>
+</div>
+
+<!-- 系统信息弹窗 -->
+<div class="modal-overlay" id="infoOverlay" onclick="closeInfo(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>📊 系统信息</h3>
+    <div class="info-grid" id="infoGrid"></div>
+    <button class="close-btn" onclick="closeInfo()">关闭</button>
   </div>
 </div>
 
 <script>
 const API = '/api/v1/guide';
 let points = [];
+let motionList = [];
 let currentState = 'stopped';
+let qaHistory = [];
+let systemInfo = null;
 let statusTimer = null;
 
 // ==================== 初始化 ====================
 
-fetch(API + '/points')
-  .then(r => r.json())
-  .then(data => {
-    points = data.points;
+async function init() {
+  try {
+    // 并行加载数据
+    const [ptsRes, sysRes, robotRes] = await Promise.all([
+      fetch(API + '/points'),
+      fetch(API + '/system/info'),
+      fetch(API + '/robot/status'),
+    ]);
+    const ptsData = await ptsRes.json();
+    points = ptsData.points;
+    systemInfo = await sysRes.json();
+    const robotData = await robotRes.json();
+    motionList = robotData.motions || [];
+
     renderPoints(points);
+    renderMotions(motionList);
+    updateDashboard(systemInfo, robotData);
     document.getElementById('pointCount').textContent = points.length + ' 个点位';
+
+    // 更新机器人徽章
+    updateRobotBadge(robotData.available);
+
     refreshStatus();
     statusTimer = setInterval(refreshStatus, 1500);
-  })
-  .catch(() => {
-    document.getElementById('apiBadge').textContent = '● 离线';
-    document.getElementById('apiBadge').style.background = 'var(--danger-bg)';
-    document.getElementById('apiBadge').style.color = 'var(--danger)';
-    document.getElementById('apiBadge').style.borderColor = 'rgba(255,92,92,0.3)';
-  });
+  } catch(e) {
+    setOffline();
+  }
+}
+
+function setOffline() {
+  document.getElementById('apiBadge').textContent = '● 离线';
+  document.getElementById('apiBadge').className = 'badge badge-offline';
+  document.getElementById('dashKB').textContent = '不可用';
+  document.getElementById('dashRobotVal').textContent = '不可用';
+}
+
+init();
 
 // ==================== 渲染点位 ====================
 
@@ -586,18 +824,30 @@ function renderPoints(pts) {
   const list = document.getElementById('pointsList');
   const icons = { text: '📄', knowledge: '🧠', speech: '📝' };
   const typeLabels = { text: '预设文本', knowledge: 'AI 生成', speech: '预写稿' };
+  const motionNames = {
+    stand: '站立', turn_left: '左转', turn_right: '右转',
+    forward: '前进', backward: '后退', wave: '挥手'
+  };
 
+  list.innerHTML = '';
   pts.forEach((p, i) => {
     const card = document.createElement('div');
     card.className = 'point-card';
     card.id = 'card-' + p.id;
+
+    // 点位绑定的动作标签
+    const tags = [];
+    if (p.motion) tags.push(motionNames[p.motion] || p.motion);
+    if (p.post_motion) tags.push('→' + (motionNames[p.post_motion] || p.post_motion));
+    const motionTag = tags.join(' ');
+
     card.innerHTML = `
       <div class="point-icon">${icons[p.type] || '📌'}</div>
       <div class="point-info">
         <div class="point-name">${p.name}</div>
         <div class="point-meta">
           <span class="point-type">${typeLabels[p.type] || p.type}</span>
-          <span class="point-duration">第 ${i+1}/${pts.length} 个点位</span>
+          <span class="point-motion">${motionTag}</span>
         </div>
       </div>
       <div class="point-actions">
@@ -609,48 +859,112 @@ function renderPoints(pts) {
   });
 }
 
-// ==================== API 调用 ====================
+// ==================== 渲染机器人动作 ====================
+
+function renderMotions(motions) {
+  const grid = document.getElementById('motionGrid');
+  grid.innerHTML = '';
+  motions.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'motion-btn';
+    btn.id = 'motion-' + m.key;
+    btn.innerHTML = `<span class="motion-icon">${m.icon}</span>${m.name}`;
+    btn.onclick = () => triggerMotion(m.key);
+    grid.appendChild(btn);
+  });
+}
+
+function triggerMotion(type) {
+  const btn = document.getElementById('motion-' + type);
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
+
+  fetch(API + '/robot/motion/' + type, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      const label = data.simulated ? ' (模拟)' : '';
+      showToast((data.success ? '✅ ' : '❌ ') + data.action + label);
+    })
+    .catch(() => showToast('动作请求失败', true))
+    .finally(() => {
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+    });
+}
+
+// ==================== 仪表盘 ====================
+
+function updateDashboard(sys, robot) {
+  // 知识库
+  const kb = sys.qa.knowledgeBase;
+  document.getElementById('dashKB').textContent =
+    kb.totalFiles + '文档 · ' + kb.faqPairs + 'FAQ';
+
+  // 机器人
+  const robotAvail = robot.available;
+  document.getElementById('dashRobotVal').textContent = robotAvail ? '已连接' : '未连接';
+  document.getElementById('dashRobotVal').className = robotAvail ? 'dash-value accent' : 'dash-value';
+  document.getElementById('dashRobot').style.borderColor = robotAvail ? 'rgba(0,212,170,0.4)' : '';
+
+  // 动作状态
+  document.getElementById('motionStatus').textContent = robotAvail ? '真实控制' : '模拟模式';
+
+  updateRobotBadge(robotAvail);
+}
+
+function updateRobotBadge(available) {
+  const badge = document.getElementById('robotBadge');
+  if (available) {
+    badge.textContent = '🔌 已连接';
+    badge.className = 'badge badge-robot';
+  } else {
+    badge.textContent = '🔌 模拟';
+    badge.className = 'badge badge-robot-off';
+  }
+}
+
+// ==================== 控制 API ====================
 
 function playPoint(id) {
   fetch(API + '/play/' + id, { method: 'POST' })
     .then(r => r.json())
     .then(s => updateUI(s))
-    .catch(e => showToast('连接失败，请检查网络'));
+    .catch(() => showToast('连接失败', true));
 }
 
 function autoPlay() {
+  const btn = document.getElementById('btnAutoPlay');
+  btn.disabled = true;
   fetch(API + '/auto', { method: 'POST' })
     .then(r => r.json())
     .then(s => updateUI(s))
-    .catch(e => showToast('连接失败'));
+    .catch(() => { showToast('连接失败', true); btn.disabled = false; });
 }
 
 function pause() {
   fetch(API + '/pause', { method: 'POST' })
     .then(r => r.json())
     .then(s => updateUI(s))
-    .catch(e => showToast('连接失败'));
+    .catch(() => showToast('连接失败', true));
 }
 
 function resume() {
   fetch(API + '/resume', { method: 'POST' })
     .then(r => r.json())
     .then(s => updateUI(s))
-    .catch(e => showToast('连接失败'));
+    .catch(() => showToast('连接失败', true));
 }
 
 function stop() {
   fetch(API + '/stop', { method: 'POST' })
     .then(r => r.json())
     .then(s => updateUI(s))
-    .catch(e => showToast('连接失败'));
+    .catch(() => showToast('连接失败', true));
 }
 
 function refreshStatus() {
   fetch(API + '/status')
     .then(r => r.json())
     .then(s => updateUI(s))
-    .catch(() => {});  // 静默失败
+    .catch(() => {});
 }
 
 function showLogs() {
@@ -662,7 +976,7 @@ function showLogs() {
       if (d.content && d.content.trim()) {
         document.getElementById('logContent').textContent = d.content;
       } else {
-        document.getElementById('logBody').innerHTML = '<div class="empty-log">暂无讲解日志<br>播放导览内容后将自动记录</div>';
+        document.getElementById('logBody').innerHTML = '<div class="empty-log">暂无记录<br>播放导览内容后将自动记录</div>';
       }
     })
     .catch(() => {
@@ -673,6 +987,31 @@ function showLogs() {
 function closeLog(e) {
   if (e && e.target !== document.getElementById('logOverlay')) return;
   document.getElementById('logOverlay').classList.remove('show');
+}
+
+function showSystemInfo() {
+  if (!systemInfo) return;
+
+  const kb = systemInfo.qa.knowledgeBase;
+  const asr = systemInfo.asr;
+  const robot = systemInfo.robot;
+  const qa = systemInfo.qa;
+
+  document.getElementById('infoGrid').innerHTML = `
+    <div class="info-item"><div class="label">AI 模型</div><div class="value">${qa.model}</div></div>
+    <div class="info-item"><div class="label">API 状态</div><div class="value">${qa.apiConfigured ? '✅ 已配置' : '❌ 未配置'}</div></div>
+    <div class="info-item"><div class="label">知识文档</div><div class="value">${kb.totalFiles} 个文件</div></div>
+    <div class="info-item"><div class="label">FAQ 条目</div><div class="value">${kb.faqPairs} 对</div></div>
+    <div class="info-item"><div class="label">语音识别</div><div class="value">${asr.backend} ${asr.available ? '✅' : '⚠️'}</div></div>
+    <div class="info-item"><div class="label">机器人</div><div class="value">${robot.available ? '✅ 已连接' : '⚪ 未连接'}</div></div>
+    <div class="info-item"><div class="label">动作联动</div><div class="value">${robot.motionEnabled ? '✅ 已开启' : '⚪ 已关闭'}</div></div>
+  `;
+  document.getElementById('infoOverlay').classList.add('show');
+}
+
+function closeInfo(e) {
+  if (e && e.target !== document.getElementById('infoOverlay')) return;
+  document.getElementById('infoOverlay').classList.remove('show');
 }
 
 // ==================== UI 更新 ====================
@@ -704,12 +1043,17 @@ function updateUI(s) {
   document.getElementById('btnPause').disabled = s.state !== 'playing';
   document.getElementById('btnResume').disabled = s.state !== 'paused';
 
+  // 自动播放按钮
+  const autoBtn = document.getElementById('btnAutoPlay');
+  autoBtn.disabled = s.state === 'playing';
+
   // 自动播放进度
   if (s.autoPlay && s.state === 'playing') {
+    autoBtn.disabled = true;
     const name = s.currentPointId ? getPointName(s.currentPointId) : '';
     const idx = s.autoIndex + 1;
     document.getElementById('statusDetail').textContent =
-      `自动播放中 (${idx}/${points.length})：${name}`;
+      '自动播放中 (' + idx + '/' + points.length + ')：' + name;
   }
 }
 
@@ -718,12 +1062,12 @@ function getPointName(id) {
   return p ? p.name : id;
 }
 
-function showToast(msg) {
+function showToast(msg, isError) {
   const t = document.createElement('div');
-  t.className = 'toast';
+  t.className = 'toast' + (isError ? ' error' : '');
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), 2100);
 }
 
 // ==================== 智能问答 ====================
@@ -741,7 +1085,7 @@ function askQuestion() {
 
   answerDiv.style.display = 'block';
   textDiv.textContent = '⏳ 思考中...';
-  metaDiv.textContent = '';
+  metaDiv.innerHTML = '';
   hintDiv.style.display = 'none';
   btn.disabled = true;
 
@@ -753,25 +1097,60 @@ function askQuestion() {
     .then(r => r.json())
     .then(data => {
       textDiv.textContent = data.answer;
-      var labels = {
-        faq_match: '来源：FAQ 精确匹配',
-        rag: '来源：RAG 知识库检索',
-        full: '来源：全量知识库'
-      };
-      metaDiv.textContent = (labels[data.method] || data.method || '')
-        + (data.success ? '' : '');
+      const labels = { faq_match: 'FAQ 精确匹配', rag: 'RAG 知识库检索', full: '全量知识库' };
+      const method = data.method || '';
+      metaDiv.innerHTML =
+        '<span class="qa-method-tag ' + (method === 'faq_match' ? 'faq' : method === 'rag' ? 'rag' : 'full') + '">'
+        + (labels[method] || method) + '</span>';
+
       document.getElementById('qaMethod').textContent =
-        data.method === 'faq_match' ? 'FAQ' : 'RAG';
+        method === 'faq_match' ? 'FAQ' : 'RAG';
+
+      // 加入历史
+      qaHistory.unshift({ question, answer: data.answer, method });
+      if (qaHistory.length > 20) qaHistory.pop();
+      renderQaHistory();
     })
-    .catch(function() {
+    .catch(() => {
       textDiv.textContent = '连接失败，请检查网络';
-      metaDiv.textContent = '';
     })
-    .finally(function() {
+    .finally(() => {
       btn.disabled = false;
     });
 
   input.value = '';
+}
+
+function renderQaHistory() {
+  const container = document.getElementById('qaHistory');
+  if (qaHistory.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+  container.innerHTML = qaHistory.map((h, i) => `
+    <div class="qa-history-item" onclick="showHistoryAnswer(${i})">
+      <div class="qa-history-q">Q: ${escapeHtml(h.question)}</div>
+      <div class="qa-history-a">A: ${escapeHtml(h.answer)}</div>
+    </div>
+  `).join('');
+}
+
+function showHistoryAnswer(i) {
+  const h = qaHistory[i];
+  if (!h) return;
+  document.getElementById('qaAnswer').style.display = 'block';
+  document.getElementById('qaAnswerText').textContent = h.answer;
+  const labels = { faq_match: 'FAQ 精确匹配', rag: 'RAG 知识库检索', full: '全量知识库' };
+  document.getElementById('qaAnswerMeta').innerHTML =
+    '<span class="qa-method-tag ' + (h.method === 'faq_match' ? 'faq' : h.method === 'rag' ? 'rag' : 'full') + '">'
+    + (labels[h.method] || h.method) + '</span>';
+  window.scrollTo({ top: document.getElementById('qaAnswer').offsetTop - 100, behavior: 'smooth' });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
 }
 </script>
 

@@ -387,12 +387,14 @@ def get_status() -> dict:
 
 
 def get_points() -> list:
-    """获取所有导览点位列表。"""
+    """获取所有导览点位列表（含动作信息）。"""
     return [
         {
             "id": p["id"],
             "name": p["name"],
             "type": p["type"],
+            "motion": p.get("motion", ""),
+            "post_motion": p.get("post_motion", ""),
         }
         for p in GUIDE_POINTS
     ]
