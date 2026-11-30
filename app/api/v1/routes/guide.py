@@ -13,6 +13,7 @@ from app.services.guide import (
     read_qa_log,
     ENABLE_MOTION,
     save_qa_log,
+    _broadcast_qa,
 )
 from app.services.robot import (
     execute_motion,
@@ -104,7 +105,18 @@ def api_robot_status():
 @router.post("/robot/motion/{motion_type}")
 def api_execute_motion(motion_type: str):
     """执行机器人动作（stand / turn_left / turn_right / forward / backward / wave / stop）。"""
-    return execute_motion(motion_type)
+    result = execute_motion(motion_type)
+    # 广播机器人状态变化
+    try:
+        from app.main import broadcast
+        broadcast("robot_state", {
+            "motion": motion_type,
+            "success": result.get("success", False),
+            "available": robot_available(),
+        })
+    except Exception:
+        pass
+    return result
 
 
 # ======================== 语音问答（V2.0） ========================
@@ -119,6 +131,7 @@ def api_ask_text(body: dict):
     try:
         result = ask_rag(question)
         save_qa_log(question, result["answer"])
+        _broadcast_qa(question, result["answer"], result["method"])
         return {
             "success": True,
             "answer": result["answer"],
@@ -154,6 +167,7 @@ def api_ask_voice(file: UploadFile = File(...)):
     try:
         result = ask_rag(question)
         save_qa_log(question, result["answer"])
+        _broadcast_qa(question, result["answer"], result["method"])
         return {
             "success": True,
             "asrText": question,

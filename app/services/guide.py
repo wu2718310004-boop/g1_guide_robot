@@ -11,9 +11,32 @@ from app.core.config import SPEECHES_DIR, LOG_DIR, AUDIO_DIR
 from app.utils.knowledge import load_knowledge, read_text
 from app.services.qa import ask_deepseek
 from app.services.speech import speak
+from app.services.store import get_pois as _store_get_pois, add_log as _store_add_log
 
 # 动作联动开关（环境变量 ENABLE_MOTION=1 开启）
 ENABLE_MOTION = os.getenv("ENABLE_MOTION", "0") == "1"
+
+
+def _broadcast_state():
+    """广播当前播放状态到所有 WebSocket 客户端。"""
+    try:
+        from app.main import broadcast
+        broadcast("state_change", _status_dict())
+    except Exception:
+        pass  # WebSocket 不可用时静默跳过
+
+def _broadcast_qa(question: str, answer: str, method: str):
+    """广播问答更新。"""
+    try:
+        from app.main import broadcast
+        broadcast("qa_update", {
+            "question": question,
+            "answer": answer,
+            "method": method,
+            "time": datetime.now().strftime("%H:%M:%S"),
+        })
+    except Exception:
+        pass
 
 
 QA_LOG_FILE = LOG_DIR / "qa_log.txt"
@@ -43,57 +66,9 @@ OFFLINE_ITEMS = [
 
 # ======================== Web 后台用：导览点位定义 ========================
 
-GUIDE_POINTS = [
-    {
-        "id": "welcome",
-        "name": "欢迎语",
-        "type": "text",
-        "content": "您好，欢迎来到黑龙江大数据产业发展有限公司。我是智能导览助手，接下来将为您介绍公司的基本情况、业务范围和典型项目案例。",
-        "motion": "stand",                  # 讲解前：站立
-    },
-    {
-        "id": "company_intro",
-        "name": "公司简介",
-        "type": "knowledge",
-        "file": "company_intro.md",
-        "title": "公司简介",
-        "fallback": "请介绍黑龙江大数据产业发展有限公司的公司简介。",
-        "motion": "turn_right",             # 讲解前：转身面向访客
-    },
-    {
-        "id": "business_scope",
-        "name": "业务范围",
-        "type": "knowledge",
-        "file": "products.md",
-        "title": "业务范围",
-        "fallback": "请介绍公司的主要业务范围。",
-        "motion": "forward",                # 讲解前：向前半步靠近展板
-    },
-    {
-        "id": "ai_application",
-        "name": "AI 应用",
-        "type": "speech",
-        "file": "ai_application.txt",
-        "motion": "wave",                   # 讲解前：挥手吸引注意
-        "post_motion": "turn_left",         # 讲解后：转向下一个展区
-    },
-    {
-        "id": "project_cases",
-        "name": "项目案例",
-        "type": "knowledge",
-        "file": "project_cases.md",
-        "title": "项目案例",
-        "fallback": "请介绍公司的典型项目案例。",
-        "motion": "turn_right",             # 讲解前：面向案例展板
-    },
-    {
-        "id": "goodbye",
-        "name": "结束语",
-        "type": "text",
-        "content": "本次导览到这里就结束了，感谢您来到黑龙江大数据产业发展有限公司。欢迎您继续了解我们的数字化、智能化解决方案。",
-        "post_motion": "stand",             # 讲解后：站立致意
-    },
-]
+def _get_guide_points():
+    """获取导览点位列表（从持久化存储加载）。"""
+    return _store_get_pois()
 
 
 # ======================== 播放状态管理 ========================
@@ -207,10 +182,13 @@ def _do_motion(motion_type: str):
 
 
 def _save_tour_log(point_name: str, content: str) -> None:
-    """记录讲解日志。"""
+    """记录讲解日志。权限不足时打印警告，不影响主流程。"""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with TOUR_LOG_FILE.open("a", encoding="utf-8") as f:
-        f.write(f"\n[{now}] {point_name}\n{content}\n")
+    try:
+        with TOUR_LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(f"\n[{now}] {point_name}\n{content}\n")
+    except PermissionError:
+        print(f"[导览] 警告：无法写入讲解日志（权限不足），跳过记录")
 
 
 def read_tour_log() -> str:
@@ -285,7 +263,8 @@ def _try_speech_fallback(knowledge_filename: str) -> str:
 
 def _auto_play_loop():
     """自动播放：按顺序走完所有点位。"""
-    for i, point in enumerate(GUIDE_POINTS):
+    points = _get_guide_points()
+    for i, point in enumerate(points):
         if _state._stop_event.is_set():
             break
         _state.state = _PlayState.PLAYING
@@ -296,6 +275,7 @@ def _auto_play_loop():
     if not _state._stop_event.is_set():
         _state.state = _PlayState.STOPPED
         _state.current_point_id = None
+    _broadcast_state()
 
 
 # ======================== Web API 调用的控制函数 ========================
@@ -322,8 +302,10 @@ def play_point(point_id: str) -> dict:
         if _state.state == _PlayState.PLAYING:
             _state.state = _PlayState.STOPPED
             _state.current_point_id = None
+        _broadcast_state()
 
     threading.Thread(target=_waiter, daemon=True).start()
+    _broadcast_state()
     return _status_dict()
 
 
@@ -334,6 +316,7 @@ def play_auto() -> dict:
     _state._auto_play = True
     _state._thread = threading.Thread(target=_auto_play_loop, daemon=True)
     _state._thread.start()
+    _broadcast_state()
     return _status_dict()
 
 
@@ -342,6 +325,7 @@ def pause() -> dict:
     if _state.state == _PlayState.PLAYING:
         _kill_audio()
         _state.state = _PlayState.PAUSED
+    _broadcast_state()
     return _status_dict()
 
 
@@ -365,8 +349,10 @@ def resume() -> dict:
         if _state.state == _PlayState.PLAYING:
             _state.state = _PlayState.STOPPED
             _state.current_point_id = None
+        _broadcast_state()
 
     threading.Thread(target=_waiter, daemon=True).start()
+    _broadcast_state()
     return _status_dict()
 
 
@@ -378,6 +364,7 @@ def stop() -> dict:
     _state.current_point_id = None
     _state._auto_play = False
     _state._auto_index = 0
+    _broadcast_state()
     return _status_dict()
 
 
@@ -396,14 +383,14 @@ def get_points() -> list:
             "motion": p.get("motion", ""),
             "post_motion": p.get("post_motion", ""),
         }
-        for p in GUIDE_POINTS
+        for p in _get_guide_points()
     ]
 
 
 # ======================== 内部辅助 ========================
 
 def _find_point(point_id: str) -> dict | None:
-    for p in GUIDE_POINTS:
+    for p in _get_guide_points():
         if p["id"] == point_id:
             return p
     return None
@@ -429,14 +416,20 @@ def _status_dict() -> dict:
 
 def save_qa_log(question: str, answer: str) -> None:
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with QA_LOG_FILE.open("a", encoding="utf-8") as f:
-        f.write(f"\n[{now}]\n来客：{question}\n机器人：{answer}\n")
+    try:
+        with QA_LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(f"\n[{now}]\n来客：{question}\n机器人：{answer}\n")
+    except PermissionError:
+        print(f"[导览] 警告：无法写入问答日志（权限不足），跳过记录")
 
 
 def save_route_log(point_name: str, content: str) -> None:
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with ROUTE_LOG_FILE.open("a", encoding="utf-8") as f:
-        f.write(f"\n[{now}] {point_name}\n{content}\n")
+    try:
+        with ROUTE_LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(f"\n[{now}] {point_name}\n{content}\n")
+    except PermissionError:
+        print(f"[导览] 警告：无法写入路线日志（权限不足），跳过记录")
 
 
 def read_qa_log() -> str:

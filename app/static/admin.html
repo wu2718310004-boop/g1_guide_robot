@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G1 展厅交付版后台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root {
+  --bg-primary:#0a0f16;--bg-secondary:#111922;--bg-card:#151e2a;--bg-card-hover:#1a2535;
+  --border:#1e3040;--border-active:#00d4aa;--text-primary:#e8edf2;--text-secondary:#7b8ea8;
+  --text-muted:#4a5d72;--accent:#00d4aa;--accent-glow:rgba(0,212,170,0.15);--danger:#ff5c5c;
+  --danger-bg:rgba(255,92,92,0.1);--warning:#d4aa00;--warning-bg:rgba(212,170,0,0.1);
+  --info:#00b4d8;--info-bg:rgba(0,180,216,0.08);--success-bg:rgba(0,212,170,0.08);
+  --radius:10px;--radius-sm:6px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg-primary);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased;}
+.header{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:16px;height:56px;position:sticky;top:0;z-index:50;}
+.header h1{font-size:15px;font-weight:700;}
+.header-logo{font-size:22px;}
+.header-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.header-badge{font-size:10px;padding:3px 10px;border-radius:12px;font-weight:600;background:var(--success-bg);border:1px solid rgba(0,212,170,0.25);color:var(--accent);}
+.btn-logout{background:transparent;border:1px solid var(--border);color:var(--text-secondary);padding:5px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-family:var(--font);text-decoration:none;}
+.btn-logout:hover{background:var(--bg-card-hover);}
+.emergency-bar{background:rgba(255,92,92,0.06);border-bottom:1px solid rgba(255,92,92,0.15);padding:8px 20px;display:flex;align-items:center;gap:10px;}
+.emergency-bar span{font-size:12px;color:var(--text-secondary);flex:1;}
+.btn-emergency{padding:8px 20px;background:linear-gradient(135deg,#ff5c5c,#e04848);border:none;border-radius:var(--radius-sm);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);letter-spacing:0.5px;box-shadow:0 4px 16px rgba(255,92,92,0.3);transition:all .2s;}
+.btn-emergency:hover{box-shadow:0 6px 24px rgba(255,92,92,0.45);}
+.btn-emergency:active{transform:scale(.96);}
+.btn-emergency:disabled{opacity:.5;}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg-secondary);padding:0 10px;overflow-x:auto;}
+.tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s;font-family:var(--font);background:none;border-left:none;border-right:none;border-top:none;}
+.tab:hover{color:var(--text-primary);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-content{display:none;padding:20px;}
+.tab-content.active{display:block;}
+.section-title{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.section-title .count{font-size:11px;color:var(--text-muted);font-weight:400;background:var(--bg-secondary);padding:2px 8px;border-radius:10px;border:1px solid var(--border);}
+.btn-primary{padding:8px 18px;background:var(--accent);border:none;border-radius:var(--radius-sm);color:#000;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);}
+.btn-primary.small{padding:4px 12px;font-size:11px;}
+.btn-primary:active{transform:scale(.96);}
+.btn-secondary{padding:6px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:12px;cursor:pointer;font-family:var(--font);}
+.btn-danger{padding:6px 14px;background:var(--danger-bg);border:1px solid rgba(255,92,92,0.25);border-radius:var(--radius-sm);color:var(--danger);font-size:12px;cursor:pointer;font-family:var(--font);}
+.btn-secondary:active,.btn-danger:active{transform:scale(.96);}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;}
+.card-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.card-row .col{flex:1;min-width:150px;}
+.card-row .col.actions{flex:0 0 auto;display:flex;gap:6px;}
+table{width:100%;border-collapse:collapse;}
+th,td{text-align:left;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border);}
+th{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+tr:hover{background:var(--bg-card-hover);}
+.form-group{margin-bottom:12px;}
+.form-group label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:4px;font-weight:500;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:13px;font-family:var(--font);outline:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+.form-group textarea{resize:vertical;min-height:80px;}
+.log-filter{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.log-filter button{padding:5px 12px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:16px;color:var(--text-secondary);font-size:11px;cursor:pointer;font-family:var(--font);}
+.log-filter button.active{background:var(--accent-glow);border-color:var(--border-active);color:var(--accent);}
+.log-entry{padding:8px 12px;border-bottom:1px solid var(--border);font-size:12px;display:flex;gap:10px;align-items:center;}
+.log-entry .time{color:var(--text-muted);white-space:nowrap;flex-shrink:0;font-size:11px;}
+.log-entry .level{font-size:9px;padding:1px 6px;border-radius:8px;flex-shrink:0;font-weight:600;}
+.level-info{background:rgba(0,212,170,0.1);color:var(--accent);}
+.level-warning{background:var(--warning-bg);color:var(--warning);}
+.level-error{background:var(--danger-bg);color:var(--danger);}
+.log-entry .msg{flex:1;word-break:break-all;}
+.status-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:20px;}
+.status-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.status-item .label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.status-item .value{font-size:16px;font-weight:600;margin-top:4px;}
+.status-item .value.on{color:var(--accent);}
+.status-item .value.off{color:var(--text-muted);}
+.status-item .value.warn{color:var(--warning);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;justify-content:center;align-items:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);width:600px;max-width:95vw;max-height:80vh;overflow-y:auto;padding:24px;animation:fadeIn .15s ease;}
+.modal h3{margin-bottom:16px;font-size:16px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:200;pointer-events:none;animation:toastAnim 2.5s ease forwards;}
+.toast>div{padding:10px 20px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;}
+.toast>div.success{background:var(--accent);color:#000;}
+.toast>div.error{background:var(--danger);color:#fff;}
+@keyframes toastAnim{0%{opacity:0;transform:translateX(-50%) translateY(-10px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}85%{opacity:1}100%{opacity:0}}
+.inline-form{display:flex;gap:8px;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap;}
+.inline-form .form-group{margin-bottom:0;flex:1;min-width:120px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:13px;}
+@media(min-width:1024px){body{max-width:1200px;margin:0 auto;}
+.header,.emergency-bar,.tabs{border-left:1px solid var(--border);border-right:1px solid var(--border)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🤖</div>
+  <h1>G1 展厅交付版后台</h1>
+  <div class="header-right">
+    <span class="header-badge" id="connBadge">● API 在线</span>
+    <a href="/" class="btn-logout" target="_blank">📱 移动端</a>
+    <a href="/api/logout" class="btn-logout" onclick="doLogout(event)">退出</a>
+  </div>
+</div>
+
+<!-- 全局急停条 -->
+<div class="emergency-bar">
+  <span>⚠️ 紧急情况下点击急停按钮，将立即停止所有导览播放和机器人动作</span>
+  <button class="btn-emergency" id="btnEmergency" onclick="emergencyStop()">🛑 一键急停</button>
+</div>
+
+<!-- 标签页 -->
+<div class="tabs">
+  <button class="tab active" data-tab="pois">📍 点位管理</button>
+  <button class="tab" data-tab="scripts">📝 讲解词</button>
+  <button class="tab" data-tab="knowledge">📚 知识库</button>
+  <button class="tab" data-tab="sensitive">🔒 敏感回复</button>
+  <button class="tab" data-tab="logs">📋 运行日志</button>
+  <button class="tab" data-tab="robot">🤖 机器人状态</button>
+</div>
+
+<!-- 点位管理 -->
+<div class="tab-content active" id="tab-pois">
+  <div class="section-title">📍 导览点位管理 <span class="count" id="poiCount">—</span></div>
+  <div style="margin-bottom:16px">
+    <button class="btn-primary small" onclick="showPoiModal()">+ 新增点位</button>
+  </div>
+  <div id="poisTableContainer"><div class="empty-state">加载中...</div></div>
+</div>
+
+<!-- 讲解词 -->
+<div class="tab-content" id="tab-scripts">
+  <div class="section-title">📝 讲解词配置 <span class="count" id="scriptCount">—</span></div>
+  <div id="scriptsContainer"><div class="empty-state">请先在点位管理中选择点位，或加载点位数据</div></div>
+</div>
+
+<!-- 知识库 -->
+<div class="tab-content" id="tab-knowledge">
+  <div class="section-title">📚 知识库管理 <span class="count" id="kbCount">—</span></div>
+  <div style="margin-bottom:16px">
+    <button class="btn-primary small" onclick="showKnowledgeModal()">+ 新增条目</button>
+  </div>
+  <div id="knowledgeTableContainer"><div class="empty-state">加载中...</div></div>
+</div>
+
+<!-- 敏感回复 -->
+<div class="tab-content" id="tab-sensitive">
+  <div class="section-title">🔒 敏感问题固定回复 <span class="count" id="senCount">—</span></div>
+  <div style="margin-bottom:16px">
+    <button class="btn-primary small" onclick="showSensitiveModal()">+ 新增回复</button>
+  </div>
+  <div id="sensitiveTableContainer"><div class="empty-state">加载中...</div></div>
+</div>
+
+<!-- 运行日志 -->
+<div class="tab-content" id="tab-logs">
+  <div class="section-title">📋 运行日志</div>
+  <div class="log-filter" id="logFilter">
+    <button data-type="" class="active">全部</button>
+    <button data-type="tour">讲解日志</button>
+    <button data-type="qa">问答日志</button>
+    <button data-type="motion">动作日志</button>
+    <button data-type="error">错误日志</button>
+    <button data-type="system">系统日志</button>
+    <button class="btn-danger" style="border-radius:8px;padding:5px 12px" onclick="clearLogs()">清空日志</button>
+  </div>
+  <div id="logsContainer"><div class="empty-state">加载中...</div></div>
+</div>
+
+<!-- 机器人状态 -->
+<div class="tab-content" id="tab-robot">
+  <div class="section-title">🤖 机器人状态</div>
+  <div class="status-grid" id="robotStatusGrid">
+    <div class="status-item"><div class="label">运行模式</div><div class="value" id="rsMode">—</div></div>
+    <div class="status-item"><div class="label">连接状态</div><div class="value" id="rsConnected">—</div></div>
+    <div class="status-item"><div class="label">动作开关</div><div class="value" id="rsMotion">—</div></div>
+    <div class="status-item"><div class="label">上一次动作</div><div class="value" id="rsLastMotion">—</div></div>
+  </div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-weight:600;margin-bottom:8px">⚙️ 模式切换</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-secondary" onclick="setRobotMode('simulated')">🖥️ 模拟模式</button>
+      <button class="btn-secondary" onclick="setRobotMode('real')">🔌 真机模式</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:8px">⚙️ 动作联动</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-secondary" onclick="toggleMotion(false)">⏸ 关闭</button>
+      <button class="btn-secondary" onclick="toggleMotion(true)">▶ 开启</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+const ADMIN = '/api/v1/admin';
+let poisList = [];
+let scriptsMap = {};
+let knowledgeList = [];
+let sensitiveList = [];
+let currentLogType = '';
+
+// ==================== Init ====================
+async function init() {
+  setupTabs();
+  setupLogFilter();
+  refreshDashboard();
+  refreshPois();
+  refreshKnowledge();
+  refreshSensitive();
+  refreshRobotStatus();
+  setInterval(refreshRobotStatus, 10000);
+  loadLogs('');
+}
+init();
+
+function setupTabs() {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t2 => t2.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('tab-' + t.dataset.tab).classList.add('active');
+      if (t.dataset.tab === 'scripts') renderScripts();
+      if (t.dataset.tab === 'logs') loadLogs(currentLogType);
+      if (t.dataset.tab === 'pois') refreshPois();
+      if (t.dataset.tab === 'knowledge') refreshKnowledge();
+      if (t.dataset.tab === 'sensitive') refreshSensitive();
+      if (t.dataset.tab === 'robot') refreshRobotStatus();
+    });
+  });
+}
+
+function setupLogFilter() {
+  document.querySelectorAll('#logFilter button[data-type]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#logFilter button[data-type]').forEach(b2 => b2.classList.remove('active'));
+      b.classList.add('active');
+      currentLogType = b.dataset.type;
+      loadLogs(currentLogType);
+    });
+  });
+}
+
+// ==================== API Wrapper ====================
+async function api(path, method='GET', body) {
+  const opts = { method, headers: {} };
+  if (body) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const r = await fetch(path, opts);
+  if (r.status === 401) { window.location.href = '/login'; return; }
+  return r.json();
+}
+
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = '<div class="' + (err ? 'error' : 'success') + '">' + msg + '</div>';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function doLogout(e){e.preventDefault();fetch('/api/logout',{method:'POST'}).then(()=>window.location.href='/login');}
+
+// ==================== Dashboard ====================
+async function refreshDashboard() {
+  try {
+    const d = await api(ADMIN + '/dashboard');
+    document.getElementById('rsMode').textContent = d.robot.mode === 'real' ? '真机模式' : '模拟模式';
+    document.getElementById('rsMode').className = 'value ' + (d.robot.mode === 'real' ? 'warn' : 'on');
+    document.getElementById('rsConnected').textContent = d.robot.connected ? '✅ 已连接' : '⚪ 未连接';
+    document.getElementById('rsConnected').className = 'value ' + (d.robot.connected ? 'on' : 'off');
+    document.getElementById('rsMotion').textContent = d.robot.motionEnabled ? '✅ 已开启' : '⏸ 已关闭';
+    document.getElementById('rsMotion').className = 'value ' + (d.robot.motionEnabled ? 'on' : 'off');
+    document.getElementById('rsLastMotion').textContent = d.robot.lastMotion || '无';
+    document.getElementById('rsLastMotion').className = 'value';
+  } catch(e) { console.error(e); }
+}
+
+// ==================== POI CRUD ====================
+async function refreshPois() {
+  try {
+    const d = await api(ADMIN + '/pois');
+    poisList = d.pois || [];
+    document.getElementById('poiCount').textContent = poisList.length + ' 个点位';
+    if (poisList.length === 0) {
+      document.getElementById('poisTableContainer').innerHTML = '<div class="empty-state">暂无点位，点击上方新增</div>';
+    } else {
+      const typeLabels = { text: '预设文本', knowledge: 'AI 生成', speech: '预写稿' };
+      const motionNames = { stand: '站立', turn_left: '左转', turn_right: '右转', forward: '前进', backward: '后退', wave: '挥手' };
+      let html = '<table><thead><tr><th>ID</th><th>名称</th><th>类型</th><th>动作</th><th>操作</th></tr></thead><tbody>';
+      poisList.forEach(p => {
+        const tags = [];
+        if (p.motion) tags.push(motionNames[p.motion] || p.motion);
+        if (p.post_motion) tags.push('→' + (motionNames[p.post_motion] || p.post_motion));
+        html += '<tr><td>' + p.id + '</td><td>' + esc(p.name) + '</td><td>' + (typeLabels[p.type] || p.type) + '</td><td>' + tags.join(' ') + '</td>'
+          + '<td style="display:flex;gap:4px">'
+          + '<button class="btn-secondary" onclick="showPoiModal(\'' + p.id + '\')">编辑</button>'
+          + '<button class="btn-danger" onclick="deletePoi(\'' + p.id + '\')">删除</button>'
+          + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('poisTableContainer').innerHTML = html;
+    }
+  } catch(e) { document.getElementById('poisTableContainer').innerHTML = '<div class="empty-state">加载失败</div>'; }
+}
+
+function showPoiModal(id) {
+  const poi = id ? poisList.find(p => p.id === id) : null;
+  const typeOptions = ['text:预设文本', 'knowledge:AI 生成', 'speech:预写稿'].map(t => {
+    const [val, label] = t.split(':');
+    return '<option value="' + val + '" ' + (poi && poi.type === val ? 'selected' : '') + '>' + label + '</option>';
+  }).join('');
+  const motionOptions = [':无', 'stand:站立', 'turn_left:左转', 'turn_right:右转', 'forward:前进', 'backward:后退', 'wave:挥手'].map(m => {
+    const [val, label] = m.split(':');
+    const sel = (poi && poi.motion === val) ? 'selected' : '';
+    return '<option value="' + val + '" ' + sel + '>' + label + '</option>';
+  }).join('');
+  const postMotionOptions = [':无', 'stand:站立', 'turn_left:左转', 'turn_right:右转'].map(m => {
+    const [val, label] = m.split(':');
+    const sel = (poi && poi.post_motion === val) ? 'selected' : '';
+    return '<option value="' + val + '" ' + sel + '>' + label + '</option>';
+  }).join('');
+  openModal('<h3>' + (id ? '编辑点位' : '新增点位') + '</h3>'
+    + '<div class="form-group"><label>点位名称 *</label><input id="mfName" value="' + esc(poi ? poi.name : '') + '"></div>'
+    + '<div class="form-group"><label>类型</label><select id="mfType">' + typeOptions + '</select></div>'
+    + '<div class="form-group"><label>讲解文本（type=text 时）</label><textarea id="mfContent">' + esc(poi ? poi.content || '' : '') + '</textarea></div>'
+    + '<div class="form-group"><label>知识库文件名（type=knowledge/speech 时）</label><input id="mfFile" value="' + esc(poi ? poi.file || '' : '') + '"></div>'
+    + '<div class="form-group"><label>标题</label><input id="mfTitle" value="' + esc(poi ? poi.title || '' : '') + '"></div>'
+    + '<div class="form-group"><label>回退提示词</label><input id="mfFallback" value="' + esc(poi ? poi.fallback || '' : '') + '"></div>'
+    + '<div class="form-group"><label>讲解前动作</label><select id="mfMotion">' + motionOptions + '</select></div>'
+    + '<div class="form-group"><label>讲解后动作</label><select id="mfPostMotion">' + postMotionOptions + '</select></div>'
+    + '<div class="modal-actions">'
+    + '<button class="btn-secondary" onclick="closeModal()">取消</button>'
+    + '<button class="btn-primary" onclick="savePoi(\'' + (id || '') + '\')">保存</button>'
+    + '</div>');
+}
+
+async function savePoi(id) {
+  const body = {
+    name: document.getElementById('mfName').value.trim(),
+    type: document.getElementById('mfType').value,
+    content: document.getElementById('mfContent').value.trim(),
+    file: document.getElementById('mfFile').value.trim(),
+    title: document.getElementById('mfTitle').value.trim(),
+    fallback: document.getElementById('mfFallback').value.trim(),
+    motion: document.getElementById('mfMotion').value,
+    post_motion: document.getElementById('mfPostMotion').value,
+  };
+  if (!body.name) { toast('名称不能为空', true); return; }
+  try {
+    if (id) {
+      await api(ADMIN + '/pois/' + id, 'PUT', body);
+      toast('点位已更新');
+    } else {
+      await api(ADMIN + '/pois', 'POST', body);
+      toast('点位已创建');
+    }
+    closeModal();
+    refreshPois();
+  } catch(e) { toast('保存失败', true); }
+}
+
+async function deletePoi(id) {
+  if (!confirm('确定要删除该点位吗？此操作不可撤销。')) return;
+  try {
+    await api(ADMIN + '/pois/' + id, 'DELETE');
+    toast('点位已删除');
+    refreshPois();
+  } catch(e) { toast('删除失败', true); }
+}
+
+// ==================== 讲解词 ====================
+async function renderScripts() {
+  if (poisList.length === 0) {
+    try {
+      const d = await api(ADMIN + '/pois');
+      poisList = d.pois || [];
+    } catch(e) {}
+  }
+  if (poisList.length === 0) {
+    document.getElementById('scriptsContainer').innerHTML = '<div class="empty-state">暂无点位数据</div>';
+    return;
+  }
+  document.getElementById('scriptCount').textContent = poisList.length + ' 个点位';
+  let html = '';
+  for (const p of poisList) {
+    const scr = p.scripts || { fixed: '', offline: '', ai_prompt: '' };
+    html += '<div class="card">'
+      + '<div style="font-weight:600;margin-bottom:8px">📍 ' + esc(p.name) + ' <span style="color:var(--text-muted);font-weight:400;font-size:11px">' + p.id + '</span></div>'
+      + '<div class="form-group"><label>固定讲解词（离线使用）</label><textarea onchange="saveScriptField(\'' + p.id + '\',\'fixed\',this.value)" rows="2">' + esc(scr.fixed || '') + '</textarea></div>'
+      + '<div class="form-group"><label>离线讲解词（备用）</label><textarea onchange="saveScriptField(\'' + p.id + '\',\'offline\',this.value)" rows="2">' + esc(scr.offline || '') + '</textarea></div>'
+      + '<div class="form-group"><label>AI 生成提示词</label><input onchange="saveScriptField(\'' + p.id + '\',\'ai_prompt\',this.value)" value="' + esc(scr.ai_prompt || '') + '"></div>'
+      + '</div>';
+  }
+  document.getElementById('scriptsContainer').innerHTML = html;
+}
+
+let scriptSaveTimer = null;
+function saveScriptField(poiId, field, value) {
+  clearTimeout(scriptSaveTimer);
+  scriptSaveTimer = setTimeout(async () => {
+    const poi = poisList.find(p => p.id === poiId);
+    const scr = (poi && poi.scripts) ? { ...poi.scripts } : { fixed: '', offline: '', ai_prompt: '' };
+    scr[field] = value;
+    try {
+      await api(ADMIN + '/pois/' + poiId + '/script', 'PUT', scr);
+      if (poi) poi.scripts = scr;
+    } catch(e) { toast('保存失败', true); }
+  }, 500);
+}
+
+// ==================== Knowledge ====================
+async function refreshKnowledge() {
+  try {
+    const d = await api(ADMIN + '/knowledge');
+    knowledgeList = d.items || [];
+    document.getElementById('kbCount').textContent = knowledgeList.length + ' 条';
+    if (knowledgeList.length === 0) {
+      document.getElementById('knowledgeTableContainer').innerHTML = '<div class="empty-state">暂无知识库条目</div>';
+    } else {
+      let html = '<table><thead><tr><th>标题</th><th>分类</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+      knowledgeList.forEach(k => {
+        html += '<tr><td>' + esc(k.title) + '</td><td>' + esc(k.category) + '</td><td>' + (k.enabled ? '✅ 启用' : '⏸ 禁用') + '</td>'
+          + '<td style="display:flex;gap:4px">'
+          + '<button class="btn-secondary" onclick="showKnowledgeModal(\'' + k.id + '\')">编辑</button>'
+          + '<button class="btn-danger" onclick="deleteKnowledge(\'' + k.id + '\')">删除</button>'
+          + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('knowledgeTableContainer').innerHTML = html;
+    }
+  } catch(e) { document.getElementById('knowledgeTableContainer').innerHTML = '<div class="empty-state">加载失败</div>'; }
+}
+
+function showKnowledgeModal(id) {
+  const k = id ? knowledgeList.find(k => k.id === id) : null;
+  const catOptions = ['company:公司资料', 'faq:FAQ', 'forbidden:禁止内容'].map(c => {
+    const [val, label] = c.split(':');
+    return '<option value="' + val + '" ' + (k && k.category === val ? 'selected' : '') + '>' + label + '</option>';
+  }).join('');
+  openModal('<h3>' + (id ? '编辑知识库条目' : '新增知识库条目') + '</h3>'
+    + '<div class="form-group"><label>标题 *</label><input id="mkTitle" value="' + esc(k ? k.title : '') + '"></div>'
+    + '<div class="form-group"><label>分类</label><select id="mkCategory">' + catOptions + '</select></div>'
+    + '<div class="form-group"><label>内容 *</label><textarea id="mkContent" rows="5">' + esc(k ? k.content : '') + '</textarea></div>'
+    + '<div class="form-group"><label>启用</label><select id="mkEnabled"><option value="true" ' + (k && !k.enabled ? '' : 'selected') + '>是</option><option value="false" ' + (k && k.enabled === false ? 'selected' : '') + '>否</option></select></div>'
+    + '<div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">取消</button><button class="btn-primary" onclick="saveKnowledge(\'' + (id || '') + '\')">保存</button></div>');
+}
+
+async function saveKnowledge(id) {
+  const body = {
+    title: document.getElementById('mkTitle').value.trim(),
+    category: document.getElementById('mkCategory').value,
+    content: document.getElementById('mkContent').value.trim(),
+    enabled: document.getElementById('mkEnabled').value === 'true',
+  };
+  if (!body.title || !body.content) { toast('标题和内容不能为空', true); return; }
+  try {
+    if (id) await api(ADMIN + '/knowledge/' + id, 'PUT', body);
+    else await api(ADMIN + '/knowledge', 'POST', body);
+    toast(id ? '已更新' : '已创建');
+    closeModal();
+    refreshKnowledge();
+  } catch(e) { toast('保存失败', true); }
+}
+
+async function deleteKnowledge(id) {
+  if (!confirm('确定删除吗？')) return;
+  try { await api(ADMIN + '/knowledge/' + id, 'DELETE'); toast('已删除'); refreshKnowledge(); } catch(e) { toast('删除失败', true); }
+}
+
+// ==================== Sensitive ====================
+async function refreshSensitive() {
+  try {
+    const d = await api(ADMIN + '/sensitive-replies');
+    sensitiveList = d.items || [];
+    document.getElementById('senCount').textContent = sensitiveList.length + ' 项';
+    if (sensitiveList.length === 0) {
+      document.getElementById('sensitiveTableContainer').innerHTML = '<div class="empty-state">暂无敏感回复规则</div>';
+    } else {
+      let html = '<table><thead><tr><th>关键词</th><th>固定回复</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+      sensitiveList.forEach(s => {
+        html += '<tr><td>' + esc(s.keywords) + '</td><td>' + esc(s.reply) + '</td><td>' + (s.enabled ? '✅' : '⏸') + '</td>'
+          + '<td style="display:flex;gap:4px">'
+          + '<button class="btn-secondary" onclick="showSensitiveModal(\'' + s.id + '\')">编辑</button>'
+          + '<button class="btn-danger" onclick="deleteSensitive(\'' + s.id + '\')">删除</button>'
+          + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('sensitiveTableContainer').innerHTML = html;
+    }
+  } catch(e) { document.getElementById('sensitiveTableContainer').innerHTML = '<div class="empty-state">加载失败</div>'; }
+}
+
+function showSensitiveModal(id) {
+  const s = id ? sensitiveList.find(s => s.id === id) : null;
+  openModal('<h3>' + (id ? '编辑敏感回复' : '新增敏感回复') + '</h3>'
+    + '<div class="form-group"><label>关键词（逗号分隔） *</label><input id="msKeywords" value="' + esc(s ? s.keywords : '') + '"></div>'
+    + '<div class="form-group"><label>固定回复 *</label><textarea id="msReply" rows="3">' + esc(s ? s.reply : '') + '</textarea></div>'
+    + '<div class="form-group"><label>启用</label><select id="msEnabled"><option value="true" ' + (s && !s.enabled ? '' : 'selected') + '>是</option><option value="false" ' + (s && s.enabled === false ? 'selected' : '') + '>否</option></select></div>'
+    + '<div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">取消</button><button class="btn-primary" onclick="saveSensitive(\'' + (id || '') + '\')">保存</button></div>');
+}
+
+async function saveSensitive(id) {
+  const body = {
+    keywords: document.getElementById('msKeywords').value.trim(),
+    reply: document.getElementById('msReply').value.trim(),
+    enabled: document.getElementById('msEnabled').value === 'true',
+  };
+  if (!body.keywords || !body.reply) { toast('关键词和回复不能为空', true); return; }
+  try {
+    if (id) await api(ADMIN + '/sensitive-replies/' + id, 'PUT', body);
+    else await api(ADMIN + '/sensitive-replies', 'POST', body);
+    toast(id ? '已更新' : '已创建');
+    closeModal();
+    refreshSensitive();
+  } catch(e) { toast('保存失败', true); }
+}
+
+async function deleteSensitive(id) {
+  if (!confirm('确定删除吗？')) return;
+  try { await api(ADMIN + '/sensitive-replies/' + id, 'DELETE'); toast('已删除'); refreshSensitive(); } catch(e) { toast('删除失败', true); }
+}
+
+// ==================== Logs ====================
+async function loadLogs(type) {
+  try {
+    const d = await api(ADMIN + '/logs?log_type=' + (type || '') + '&limit=200');
+    const logs = d.logs || {};
+    let entries = [];
+    for (const [t, arr] of Object.entries(logs)) {
+      for (const e of arr) {
+        entries.push({ type: t, time: e.time, level: e.level || 'info', content: e.content });
+      }
+    }
+    entries.sort((a, b) => b.time.localeCompare(a.time));
+    if (type && !entries.length && logs[type]) {
+      entries = (logs[type] || []).map(e => ({ type, time: e.time, level: e.level || 'info', content: e.content }));
+    }
+    if (entries.length === 0) {
+      document.getElementById('logsContainer').innerHTML = '<div class="empty-state">暂无日志记录</div>';
+    } else {
+      const typeLabels = { tour: '讲解', qa: '问答', motion: '动作', error: '错误', system: '系统' };
+      let html = '';
+      entries.forEach(e => {
+        html += '<div class="log-entry">'
+          + '<span class="time">' + e.time + '</span>'
+          + '<span class="level level-' + e.level + '">' + e.level.toUpperCase() + '</span>'
+          + '<span style="font-size:10px;color:var(--text-muted)">[' + (typeLabels[e.type] || e.type) + ']</span>'
+          + '<span class="msg">' + esc(e.content) + '</span>'
+          + '</div>';
+      });
+      document.getElementById('logsContainer').innerHTML = html;
+    }
+  } catch(e) { document.getElementById('logsContainer').innerHTML = '<div class="empty-state">加载失败</div>'; }
+}
+
+async function clearLogs() {
+  if (!confirm('确定清空所有日志吗？此操作不可撤销。')) return;
+  try { await api(ADMIN + '/logs', 'DELETE'); toast('日志已清空'); loadLogs(currentLogType); } catch(e) { toast('清空失败', true); }
+}
+
+// ==================== Robot ====================
+async function refreshRobotStatus() {
+  try {
+    const d = await api(ADMIN + '/robot/status');
+    document.getElementById('rsMode').textContent = d.mode === 'real' ? '真机模式' : '模拟模式';
+    document.getElementById('rsMode').className = 'value ' + (d.mode === 'real' ? 'warn' : 'on');
+    document.getElementById('rsConnected').textContent = d.connected ? '✅ 已连接' : '⚪ 未连接';
+    document.getElementById('rsConnected').className = 'value ' + (d.connected ? 'on' : 'off');
+    document.getElementById('rsMotion').textContent = d.motionEnabled ? '✅ 已开启' : '⏸ 已关闭';
+    document.getElementById('rsMotion').className = 'value ' + (d.motionEnabled ? 'on' : 'off');
+    document.getElementById('rsLastMotion').textContent = d.lastMotion || '无';
+    document.getElementById('rsLastMotion').className = 'value';
+  } catch(e) {}
+}
+
+async function setRobotMode(mode) {
+  try {
+    await api(ADMIN + '/robot/mode', 'PUT', { mode });
+    toast('模式已切换为 ' + (mode === 'real' ? '真机模式' : '模拟模式'));
+    refreshRobotStatus();
+  } catch(e) { toast('切换失败', true); }
+}
+
+async function toggleMotion(enabled) {
+  try {
+    await api(ADMIN + '/robot/motion-toggle', 'PUT', { enabled });
+    toast('动作联动已' + (enabled ? '开启' : '关闭'));
+    refreshRobotStatus();
+  } catch(e) { toast('操作失败', true); }
+}
+
+// ==================== Emergency Stop ====================
+async function emergencyStop() {
+  const btn = document.getElementById('btnEmergency');
+  btn.disabled = true;
+  btn.textContent = '⏳ 急停中...';
+  try {
+    const d = await api(ADMIN + '/emergency-stop', 'POST');
+    toast(d.message || '紧急停止已触发');
+  } catch(e) { toast('急停请求失败', true); }
+  setTimeout(() => { btn.disabled = false; btn.textContent = '🛑 一键急停'; }, 3000);
+}
+
+// ==================== Modal ====================
+function openModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalOverlay').classList.add('show'); }
+function closeModal(e) { if (e && e.target !== document.getElementById('modalOverlay')) return; document.getElementById('modalOverlay').classList.remove('show'); }
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+</script>
+</body>
+</html>

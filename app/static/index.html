@@ -674,6 +674,7 @@
   </div>
   <div class="header-badges">
     <span class="badge badge-online" id="apiBadge">● API</span>
+    <span class="badge badge-offline" id="wsBadge">● 轮询</span>
     <span class="badge badge-robot-off" id="robotBadge" onclick="showSystemInfo()">🔌 机器人</span>
   </div>
 </div>
@@ -777,10 +778,51 @@ let currentState = 'stopped';
 let qaHistory = [];
 let systemInfo = null;
 let statusTimer = null;
+  let ws = null;
+  let wsReconnectTimer = null;
+
+  // ==================== WebSocket 实时推送 ====================
+
+  function connectWS() {
+    var proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    var url = proto + '://' + location.host + '/ws';
+    try {
+      ws = new WebSocket(url);
+      ws.onopen = function() {
+        if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+        var b = document.getElementById('wsBadge');
+        if (b) { b.textContent = '实时在线'; b.className = 'badge badge-online'; }
+      };
+      ws.onmessage = function(ev) {
+        try { var m = JSON.parse(ev.data); handleWSMessage(m); } catch(e) {}
+      };
+      ws.onclose = function() {
+        var b = document.getElementById('wsBadge');
+        if (b) { b.textContent = '轮询模式'; b.className = 'badge badge-offline'; }
+        wsReconnectTimer = setTimeout(connectWS, 5000);
+      };
+      ws.onerror = function() { ws.close(); };
+    } catch(e) {}
+  }
+
+  function handleWSMessage(msg) {
+    if (msg.type === 'state_change') {
+      updateUI(msg);
+      currentState = msg.state;
+      if (msg.robotAvailable !== undefined) updateRobotBadge(msg.available);
+    } else if (msg.type === 'qa_update') {
+      qaHistory.push({question:msg.question, answer:msg.answer, method:msg.method, time:msg.time||''});
+      if (qaHistory.length > 20) qaHistory.shift();
+      renderQaHistory();
+    } else if (msg.type === 'robot_state') {
+      updateRobotBadge(msg.available);
+    }
+  }
 
 // ==================== 初始化 ====================
 
 async function init() {
+  connectWS();
   try {
     // 并行加载数据
     const [ptsRes, sysRes, robotRes] = await Promise.all([
@@ -803,7 +845,7 @@ async function init() {
     updateRobotBadge(robotData.available);
 
     refreshStatus();
-    statusTimer = setInterval(refreshStatus, 1500);
+    statusTimer = setInterval(refreshStatus, 3000);
   } catch(e) {
     setOffline();
   }
