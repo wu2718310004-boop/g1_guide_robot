@@ -1,0 +1,93 @@
+[
+  {
+    "id": "kb_001",
+    "category": "company",
+    "title": "公司简介",
+    "content": "黑龙江大数据产业发展有限公司成立于2017年，是黑龙江省建设投资集团旗下专注于大数据与人工智能的科技型企业。",
+    "enabled": true
+  },
+  {
+    "id": "kb_002",
+    "category": "faq",
+    "title": "公司主要做什么？",
+    "content": "公司主要提供AI应用、系统集成、云计算、信创、智慧城市等数字化解决方案。",
+    "enabled": true
+  },
+  {
+    "title": "测试条目",
+    "content": "测试内容",
+    "category": "faq",
+    "id": "kb_003",
+    "enabled": true
+  },
+  {
+    "title": "待更新",
+    "content": "旧内容",
+    "category": "faq",
+    "id": "kb_004",
+    "enabled": true
+  },
+  {
+    "title": "待删除",
+    "content": "删除内容",
+    "category": "faq",
+    "id": "kb_005",
+    "enabled": true
+  },
+  {
+    "title": "测试条目",
+    "content": "测试内容",
+    "category": "faq",
+    "id": "kb_006",
+    "enabled": true
+  },
+  {
+    "title": "已更新",
+    "content": "新内容",
+    "category": "faq",
+    "id": "kb_007",
+    "enabled": true
+  },
+  {
+    "title": "测试条目",
+    "content": "测试内容",
+    "category": "faq",
+    "id": "kb_008",
+    "enabled": true
+  },
+  {
+    "title": "已更新",
+    "content": "新内容",
+    "category": "faq",
+    "id": "kb_009",
+    "enabled": true
+  },
+  {
+    "title": "测试条目",
+    "content": "测试内容",
+    "category": "faq",
+    "id": "kb_010",
+    "enabled": true
+  },
+  {
+    "title": "已更新",
+    "content": "新内容",
+    "category": "faq",
+    "id": "kb_011",
+    "enabled": true
+  },
+  {
+    "title": "测试条目",
+    "content": "测试内容",
+    "category": "faq",
+    "id": "kb_012",
+    "enabled": true
+  },
+  {
+    "title": "已更新",
+    "content": "新内容",
+    "category": "faq",
+    "id": "kb_013",
+    "enabled": true
+  }
+]

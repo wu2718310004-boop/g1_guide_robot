@@ -1,0 +1,87 @@
+{
+  "welcome": {
+    "fixed": "新固定词",
+    "offline": "新离线词",
+    "ai_prompt": "新AI提示"
+  },
+  "company_intro": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": "请介绍黑龙江大数据产业发展有限公司的公司简介。"
+  },
+  "business_scope": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": "请介绍公司的主要业务范围。"
+  },
+  "ai_application": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": "请重点介绍公司的 AI 应用相关业务。"
+  },
+  "project_cases": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": "请介绍公司的典型项目案例。"
+  },
+  "goodbye": {
+    "fixed": "本次导览到这里就结束了，感谢您来到黑龙江大数据产业发展有限公司。欢迎您继续了解我们的数字化、智能化解决方案。",
+    "offline": "",
+    "ai_prompt": "请生成一段简短礼貌的导览结束语。"
+  },
+  "poi_1": {
+    "fixed": "这是测试内容",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_2": {
+    "fixed": "将被删除",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_3": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_4": {
+    "fixed": "这是测试内容",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_5": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_6": {
+    "fixed": "这是测试内容",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_7": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_8": {
+    "fixed": "这是测试内容",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_9": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_10": {
+    "fixed": "这是测试内容",
+    "offline": "",
+    "ai_prompt": ""
+  },
+  "poi_11": {
+    "fixed": "",
+    "offline": "",
+    "ai_prompt": ""
+  }
+}

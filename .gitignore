@@ -6,8 +6,9 @@ __pycache__/
 *.pyc
 *.pyo
 
-# 日志和音频（运行时产生，不需要存版本）
-storage/
+# 运行时产生的音频和日志（不需要存版本）
+storage/audio/
+storage/logs/
 
 # 备份文件
 *.bak

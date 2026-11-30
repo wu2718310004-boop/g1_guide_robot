@@ -1,0 +1,13 @@
+{
+  "tour": [],
+  "qa": [],
+  "motion": [],
+  "error": [],
+  "system": [
+    {
+      "time": "2026-06-11 18:42:18",
+      "level": "info",
+      "content": "测试后恢复"
+    }
+  ]
+}

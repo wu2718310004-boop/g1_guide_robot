@@ -1,0 +1,86 @@
+[
+  {
+    "id": "sen_001",
+    "keywords": "价格,多少钱,报价,收费,费用",
+    "reply": "关于具体价格和收费方案，建议您联系我们的商务人员获取详细报价。",
+    "enabled": true
+  },
+  {
+    "id": "sen_002",
+    "keywords": "工资,薪水,人事,薪酬",
+    "reply": "关于人事薪酬相关信息，属于公司内部信息，不便对外透露。",
+    "enabled": true
+  },
+  {
+    "id": "sen_003",
+    "keywords": "密码,账号,安全架构,漏洞",
+    "reply": "关于信息安全方面的技术细节，不便对外公开，感谢您的理解。",
+    "enabled": true
+  },
+  {
+    "keywords": "测试关键词,敏感内容",
+    "reply": "这是测试回复",
+    "id": "sen_004",
+    "enabled": true
+  },
+  {
+    "keywords": "待更新关键词",
+    "reply": "旧回复",
+    "id": "sen_005",
+    "enabled": true
+  },
+  {
+    "keywords": "删除关键词",
+    "reply": "删除回复",
+    "id": "sen_006",
+    "enabled": true
+  },
+  {
+    "keywords": "测试关键词,敏感内容",
+    "reply": "这是测试回复",
+    "id": "sen_007",
+    "enabled": true
+  },
+  {
+    "keywords": "新关键词",
+    "reply": "新回复",
+    "id": "sen_008",
+    "enabled": true
+  },
+  {
+    "keywords": "测试关键词,敏感内容",
+    "reply": "这是测试回复",
+    "id": "sen_009",
+    "enabled": true
+  },
+  {
+    "keywords": "新关键词",
+    "reply": "新回复",
+    "id": "sen_010",
+    "enabled": true
+  },
+  {
+    "keywords": "测试关键词,敏感内容",
+    "reply": "这是测试回复",
+    "id": "sen_011",
+    "enabled": true
+  },
+  {
+    "keywords": "新关键词",
+    "reply": "新回复",
+    "id": "sen_012",
+    "enabled": true
+  },
+  {
+    "keywords": "测试关键词,敏感内容",
+    "reply": "这是测试回复",
+    "id": "sen_013",
+    "enabled": true
+  },
+  {
+    "keywords": "新关键词",
+    "reply": "新回复",
+    "id": "sen_014",
+    "enabled": true
+  }
+]

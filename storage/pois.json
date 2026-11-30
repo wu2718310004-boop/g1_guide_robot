@@ -1,0 +1,122 @@
+[
+  {
+    "id": "welcome",
+    "name": "欢迎语(已修改)",
+    "type": "text",
+    "content": "新的欢迎内容",
+    "motion": "stand"
+  },
+  {
+    "id": "company_intro",
+    "name": "公司简介",
+    "type": "knowledge",
+    "file": "company_intro.md",
+    "title": "公司简介",
+    "fallback": "请介绍黑龙江大数据产业发展有限公司的公司简介。",
+    "motion": "turn_right"
+  },
+  {
+    "id": "business_scope",
+    "name": "业务范围",
+    "type": "knowledge",
+    "file": "products.md",
+    "title": "业务范围",
+    "fallback": "请介绍公司的主要业务范围。",
+    "motion": "forward"
+  },
+  {
+    "id": "ai_application",
+    "name": "AI 应用",
+    "type": "speech",
+    "file": "ai_application.txt",
+    "motion": "wave",
+    "post_motion": "turn_left"
+  },
+  {
+    "id": "project_cases",
+    "name": "项目案例",
+    "type": "knowledge",
+    "file": "project_cases.md",
+    "title": "项目案例",
+    "fallback": "请介绍公司的典型项目案例。",
+    "motion": "turn_right"
+  },
+  {
+    "id": "goodbye",
+    "name": "结束语",
+    "type": "text",
+    "content": "本次导览到这里就结束了，感谢您来到黑龙江大数据产业发展有限公司。欢迎您继续了解我们的数字化、智能化解决方案。",
+    "post_motion": "stand"
+  },
+  {
+    "name": "测试点位",
+    "type": "text",
+    "content": "这是测试内容",
+    "motion": "wave",
+    "id": "poi_1"
+  },
+  {
+    "name": "待删除点位",
+    "type": "text",
+    "content": "将被删除",
+    "id": "poi_2"
+  },
+  {
+    "name": "日志测试点位",
+    "type": "text",
+    "id": "poi_3",
+    "content": ""
+  },
+  {
+    "name": "测试点位",
+    "type": "text",
+    "content": "这是测试内容",
+    "motion": "wave",
+    "id": "poi_4"
+  },
+  {
+    "name": "日志测试点位",
+    "type": "text",
+    "id": "poi_5",
+    "content": ""
+  },
+  {
+    "name": "测试点位",
+    "type": "text",
+    "content": "这是测试内容",
+    "motion": "wave",
+    "id": "poi_6"
+  },
+  {
+    "name": "日志测试点位",
+    "type": "text",
+    "id": "poi_7",
+    "content": ""
+  },
+  {
+    "name": "测试点位",
+    "type": "text",
+    "content": "这是测试内容",
+    "motion": "wave",
+    "id": "poi_8"
+  },
+  {
+    "name": "日志测试点位",
+    "type": "text",
+    "id": "poi_9",
+    "content": ""
+  },
+  {
+    "name": "测试点位",
+    "type": "text",
+    "content": "这是测试内容",
+    "motion": "wave",
+    "id": "poi_10"
+  },
+  {
+    "name": "日志测试点位",
+    "type": "text",
+    "id": "poi_11",
+    "content": ""
+  }
+]
